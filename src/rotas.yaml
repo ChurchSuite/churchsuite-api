@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.115.2
+  version: 2.116.0
   title: Rotas Module
   description: >-
     The Rotas module enables churches and other organisations to manage all
@@ -1958,6 +1958,15 @@ components:
           minimum: 1
           description: The Rota ID the Rota Serving is linked to.
           example: 12
+        role_ids:
+          type: array
+          description: IDs of any Roles assigned to this Rota Serving.
+          example:
+            - 2
+            - 7
+          items:
+            type: integer
+            minimum: 1
         status:
           type:
             - string
@@ -2024,6 +2033,7 @@ components:
         - person
         - date_id
         - rota_id
+        - role_ids
         - status
         - clashes
         - created_at

@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.115.2
+  version: 2.116.0
   title: ChurchSuite API - v2
   description: >-
     Access data from your ChurchSuite account over RESTful endpoints, returning
@@ -152,6 +152,246 @@ paths:
             - brands.read
       tags:
         - Brands
+  /account/gatherings/{id}:
+    parameters:
+      - name: id
+        in: path
+        description: ID of the record to retrieve.
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+    get:
+      operationId: get_account_gathering
+      summary: Get a gathering
+      description: Retrieve a single gathering identified by ID.
+      responses:
+        '200':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Gathering'
+                additionalProperties: false
+                required:
+                  - data
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '429':
+          $ref: '#/components/responses/429'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - gatherings.read
+      tags:
+        - Account Gatherings
+    delete:
+      operationId: delete_account_gathering
+      summary: Delete a gathering
+      description: Delete a single gathering identified by ID.
+      responses:
+        '204':
+          description: Successfully deleted
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - gatherings.write
+      tags:
+        - Account Gatherings
+    put:
+      operationId: edit_account_gathering
+      summary: Update a gathering
+      description: Update a single gathering identified by ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatheringEdit'
+      responses:
+        '200':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Gathering'
+                additionalProperties: false
+                required:
+                  - data
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '429':
+          $ref: '#/components/responses/429'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - gatherings.write
+      tags:
+        - Account Gatherings
+  /account/gatherings:
+    get:
+      operationId: list_account_gatherings
+      summary: List gatherings
+      description: Returns a list of gatherings, sorted alphabetically by name.
+      parameters:
+        - $ref: '#/components/parameters/PaginationPage'
+        - $ref: '#/components/parameters/PaginationPerPage'
+        - $ref: '#/components/parameters/SiteIds'
+        - name: statuses[]
+          in: query
+          description: >-
+            Filter records to those matching values in the provided array. This
+            filter uses the logical OR operator.
+          schema:
+            type: array
+            items:
+              example: active
+              enum:
+                - active
+                - archived
+            default:
+              - active
+        - name: q
+          in: query
+          description: >-
+            Filter records with a fuzzy string match against the following
+            properties: name.
+          schema:
+            description: A string to query by.
+            type: string
+            example: Sunday AM
+            minLength: 1
+        - name: order_by
+          in: query
+          description: Order records by the specified field and sort direction.
+          schema:
+            type: string
+            example: id:asc
+            default: name:asc
+            enum:
+              - created_at:asc
+              - created_at:desc
+              - id:asc
+              - id:desc
+              - modified_at:asc
+              - modified_at:desc
+              - name:asc
+              - name:desc
+            x-enum-descriptions:
+              created_at:asc: Date created, oldest first
+              created_at:desc: Date created, newest first
+              id:asc: ID, lowest first
+              id:desc: ID, highest first
+              modified_at:asc: Date modified, oldest first
+              modified_at:desc: Date modified, newest first
+              name:asc: Name, A to Z
+              name:desc: Name, Z to A
+      responses:
+        '200':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Gathering'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+                additionalProperties: false
+                required:
+                  - data
+                  - pagination
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '429':
+          $ref: '#/components/responses/429'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - gatherings.read
+      tags:
+        - Account Gatherings
+    post:
+      operationId: create_account_gathering
+      summary: Create a gathering
+      description: Create a gathering with the provided settings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatheringAdd'
+      responses:
+        '201':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Gathering'
+                additionalProperties: false
+                required:
+                  - data
+          links:
+            GetAccountGatheringByID:
+              operationId: get_account_gathering
+              parameters:
+                id: $response.body#/data/id
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '429':
+          $ref: '#/components/responses/429'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - gatherings.write
+      tags:
+        - Account Gatherings
   /account/info:
     get:
       operationId: get_account_info
@@ -2853,7 +3093,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Gathering'
+                    $ref: '#/components/schemas/Gathering1'
                 additionalProperties: false
                 required:
                   - data
@@ -2923,7 +3163,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Gathering'
+                      $ref: '#/components/schemas/Gathering1'
                   pagination:
                     $ref: '#/components/schemas/Pagination'
                 additionalProperties: false
@@ -16866,6 +17106,188 @@ components:
         - created_by
         - modified_at
         - modified_by
+    Gathering:
+      type: object
+      properties:
+        id:
+          description: The Gathering's ID.
+          type: integer
+          example: 12
+          minimum: 1
+        name:
+          description: The name of the Gathering.
+          type: string
+          example: Main Gathering
+          maxLength: 50
+          minLength: 1
+        day:
+          description: The day of the Gathering.
+          type: string
+          example: wednesday
+          enum:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+        time:
+          description: The time of the Gathering.
+          type: string
+          example: '19:30:00'
+        site_ids:
+          description: The Gathering's site ID returned in a single item array.
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          example:
+            - 1
+          maxItems: 1
+          minItems: 1
+        color:
+          description: The Gathering's hexadecimal colour value.
+          type: string
+          example: '#ab12cd'
+        status:
+          description: The current status of the Gathering.
+          type: string
+          example: active
+          enum:
+            - active
+            - archived
+        created_at:
+          description: Date and time the Gathering was created.
+          type: string
+          format: date-time
+          example: '2023-09-19T14:52:40Z'
+        created_by:
+          description: The user who created the Gathering.
+          type: string
+          example: anthony
+        modified_at:
+          description: Date and time the Gathering was last modified.
+          type: string
+          format: date-time
+          example: '2023-09-19T14:52:40Z'
+        modified_by:
+          description: The user who last modified the Gathering.
+          type: string
+          example: anthony
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - day
+        - time
+        - site_ids
+        - color
+        - status
+        - created_at
+        - created_by
+        - modified_at
+        - modified_by
+    GatheringAdd:
+      description: Add a Gathering to the Account.
+      type: object
+      properties:
+        name:
+          description: The name of the Gathering.
+          type: string
+          example: Main Gathering
+          maxLength: 50
+          minLength: 1
+        day:
+          description: The day of the Gathering.
+          type: string
+          example: wednesday
+          enum:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+        time:
+          description: The time of the Gathering.
+          type: string
+          example: '19:30:00'
+          pattern: ^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+        site_ids:
+          description: The Gathering's site ID supplied as a single item array.
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          example:
+            - 1
+          maxItems: 1
+          minItems: 1
+        color:
+          description: The Gathering's hexadecimal colour value.
+          type: string
+          example: '#ab12cd'
+          pattern: ^#[0-9a-fA-F]{6}$
+      additionalProperties: false
+      required:
+        - name
+        - day
+        - time
+        - site_ids
+        - color
+    GatheringEdit:
+      description: Edit a Gathering in the Account.
+      type: object
+      properties:
+        name:
+          description: The name of the Gathering.
+          type: string
+          example: Main Gathering
+          maxLength: 50
+          minLength: 1
+        day:
+          description: The day of the Gathering.
+          type: string
+          example: wednesday
+          enum:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+        time:
+          description: The time of the Gathering.
+          type: string
+          example: '19:30:00'
+          pattern: ^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$
+        site_ids:
+          description: The Gathering's site ID supplied as a single item array.
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          example:
+            - 1
+          maxItems: 1
+          minItems: 1
+        color:
+          description: The Gathering's hexadecimal colour value.
+          type: string
+          example: '#ab12cd'
+          pattern: ^#[0-9a-fA-F]{6}$
+        status:
+          description: The status of the Gathering.
+          type: string
+          example: active
+          enum:
+            - active
+            - archived
+      additionalProperties: false
+      minProperties: 1
     Info:
       type: object
       properties:
@@ -20580,7 +21002,7 @@ components:
       required:
         - person
         - tag_id
-    Gathering:
+    Gathering1:
       type: object
       properties:
         id:
@@ -30543,6 +30965,15 @@ components:
           type: integer
           example: 12
           minimum: 1
+        role_ids:
+          description: IDs of any Roles assigned to this Rota Serving.
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          example:
+            - 2
+            - 7
         status:
           description: >-
             The Rota Serving's status, or null if accept/decline is off for the
@@ -30610,6 +31041,7 @@ components:
         - person
         - date_id
         - rota_id
+        - role_ids
         - status
         - clashes
         - created_at
@@ -32164,6 +32596,8 @@ components:
             children.read: Read access to the Children module
             children.write: Write access to the Children module
             full_access: Full access on behalf of the user
+            gatherings.read: Read access to account gatherings
+            gatherings.write: Write access to account gatherings
             giving.read: Read access to the Giving module
             giving.write: Write access to the Giving module
             network.read: Read access to the Network module
@@ -32197,6 +32631,8 @@ components:
             children.read: Read access to the Children module
             children.write: Write access to the Children module
             full_access: Full access on behalf of the user
+            gatherings.read: Read access to account gatherings
+            gatherings.write: Write access to account gatherings
             giving.read: Read access to the Giving module
             giving.write: Write access to the Giving module
             network.read: Read access to the Network module
@@ -32221,6 +32657,14 @@ tags:
   - name: Brands
     parent: Account
     description: Brands allow you to control styling in different parts of your account.
+  - name: Account Gatherings
+    parent: Account
+    description: Manage the gatherings associated with your account.
+    externalDocs:
+      description: >-
+        Explore our large database of online support articles for step-by-step
+        help.
+      url: https://support.churchsuite.com/article/721-adding-and-managing-gatherings
   - name: Integrations
     parent: Account
     description: >-
