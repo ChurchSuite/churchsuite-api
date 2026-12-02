@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.116.0
+  version: 2.118.0
   title: Bookings Module
   description: >-
     The Bookings module enables you to manage the booking of resources,
@@ -3366,6 +3366,7 @@ components:
                   response belongs to.
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -3376,6 +3377,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Customer/properties/address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -3419,7 +3421,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
@@ -3503,6 +3504,7 @@ components:
           description: The Custom Field type.
           example: text
           enum:
+            - address
             - text
             - textarea
             - checkbox
@@ -3562,6 +3564,8 @@ components:
           type: boolean
           description: Whether the field is required or not.
           example: true
+        visible_to:
+          $ref: '#/components/schemas/Tag/properties/visible_to'
         settings:
           type:
             - object
@@ -3665,6 +3669,7 @@ components:
         - help
         - options
         - required
+        - visible_to
         - settings
         - created_at
         - created_by

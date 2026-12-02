@@ -5,6 +5,19 @@ All notable changes to this project should be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.118.0] - 2026-12-02
+
+### Added
+
+- Added a new POST `giving/givers` endpoint to add a Giver in the Giving module
+
+## [2.117.0] - 2026-11-30
+
+## Added
+
+- Added new `address` option to `type` to the Custom Fields schema.
+- Added new `visible_to` property to the Custom Fields schema.
+
 ## [2.116.0] - 2026-11-30
 
 ### Added

@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.116.0
+  version: 2.118.0
   title: ChurchSuite API - v2
   description: >-
     Access data from your ChurchSuite account over RESTful endpoints, returning
@@ -11319,6 +11319,48 @@ paths:
             - giving.read
       tags:
         - Givers
+    post:
+      operationId: create_giver
+      summary: Create a giver
+      description: Create a single giver with the provided settings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/GiverAddContact'
+                - $ref: '#/components/schemas/GiverAddNonContact'
+      responses:
+        '201':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Giver'
+                additionalProperties: false
+                required:
+                  - data
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - giving.write
+      tags:
+        - Givers
   /giving/pledges/{id}:
     parameters:
       - name: id
@@ -15635,7 +15677,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/CustomField'
+                    $ref: '#/components/schemas/CustomField1'
                 additionalProperties: false
                 required:
                   - data
@@ -15673,7 +15715,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/CustomField'
+                      $ref: '#/components/schemas/CustomField1'
                   pagination:
                     $ref: '#/components/schemas/Pagination'
                 additionalProperties: false
@@ -15763,7 +15805,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Note3'
+                      $ref: '#/components/schemas/Note'
                 additionalProperties: false
                 required:
                   - data
@@ -15803,7 +15845,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Note3'
+                    $ref: '#/components/schemas/Note'
                 additionalProperties: false
                 required:
                   - data
@@ -18017,6 +18059,7 @@ components:
                 type: string
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -18027,6 +18070,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Contact/properties/address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -18070,7 +18114,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
@@ -18602,6 +18645,29 @@ components:
                   - field_type
                   - value
                 additionalProperties: false
+              - type: object
+                title: Address Field
+                description: An address Custom Field for this resource
+                properties:
+                  id:
+                    description: The ID of the Custom Field
+                    type: integer
+                    format: int32
+                    example: 1
+                    minimum: 1
+                  field_type:
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    type: string
+                    const: address
+                  value:
+                    $ref: '#/components/schemas/ContactAdd/properties/address'
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
         communication:
           description: >-
             The person's communication preferences. If no data is provided, the
@@ -19016,6 +19082,7 @@ components:
           type: string
           example: text
           enum:
+            - address
             - text
             - textarea
             - checkbox
@@ -19075,6 +19142,8 @@ components:
           description: Whether the field is required or not.
           type: boolean
           example: true
+        visible_to:
+          $ref: '#/components/schemas/KeyDate/properties/visible_to'
         settings:
           description: Settings relating to My, Embed and Connect.
           type:
@@ -19179,6 +19248,7 @@ components:
         - help
         - options
         - required
+        - visible_to
         - settings
         - created_at
         - created_by
@@ -20462,7 +20532,7 @@ components:
           type: boolean
           example: true
         visible_to:
-          $ref: '#/components/schemas/KeyDate/properties/visible_to'
+          $ref: '#/components/schemas/CustomField/properties/visible_to'
         created_at:
           description: Date and time the Note was created.
           type:
@@ -22135,6 +22205,7 @@ components:
                 type: string
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -22145,6 +22216,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Customer/properties/address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -22188,7 +22260,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
@@ -24790,6 +24861,7 @@ components:
                 type: string
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -24800,6 +24872,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Child/properties/address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -24843,7 +24916,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
@@ -25362,6 +25434,29 @@ components:
                       required:
                         - id
                       additionalProperties: false
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
+              - type: object
+                title: Address Field
+                description: An address Custom Field for this resource
+                properties:
+                  id:
+                    description: The ID of the Custom Field
+                    type: integer
+                    format: int32
+                    example: 1
+                    minimum: 1
+                  field_type:
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    type: string
+                    const: address
+                  value:
+                    $ref: '#/components/schemas/ChildAdd/properties/address'
                 required:
                   - id
                   - field_type
@@ -27654,6 +27749,14 @@ components:
           description: Whether the Giver is a couple or not.
           type: boolean
           example: true
+        spouse_id:
+          description: >-
+            The Giver's spouse Contact ID, if the giver is a Contact and
+            `is_couple` is `true`.
+          type:
+            - integer
+            - 'null'
+          example: 13
         spouse_first_name:
           description: The spouse's first name, null if the giver is not a couple.
           type:
@@ -27796,6 +27899,7 @@ components:
                 type: string
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -27806,6 +27910,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Giver/properties/address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -27849,12 +27954,27 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
               - field_type
             additionalProperties: false
+        communication:
+          description: The Giver's communication preferences.
+          type: object
+          additionalProperties: false
+          properties:
+            general_email:
+              description: Whether this Giver can receive general emails.
+              type: boolean
+              example: false
+            general_sms:
+              description: Whether this Giver can receive general SMS messages.
+              type: boolean
+              example: true
+          required:
+            - general_email
+            - general_sms
         status:
           description: Current status of the Giver.
           type: string
@@ -27907,6 +28027,7 @@ components:
         - email
         - telephone
         - is_couple
+        - spouse_id
         - spouse_first_name
         - spouse_last_name
         - giftaid_percentage_giver
@@ -27916,12 +28037,419 @@ components:
         - site_ids
         - address
         - custom_fields
+        - communication
         - status
         - archived_at
         - created_at
         - created_by
         - modified_at
         - modified_by
+    GiverAddContact:
+      description: Create a Giver linked to an active Contact.
+      type: object
+      properties:
+        contact_id:
+          description: The Contact ID.
+          type: integer
+          example: 256
+          minimum: 1
+        reference:
+          description: >-
+            The unique reference identifier for the Giver. If this is not in the
+            request a reference will be generated using the standard ChurchSuite
+            reference format G-xxxx.
+          type: string
+          example: G-0128
+          maxLength: 15
+          minLength: 3
+        bank_references:
+          description: >-
+            An array of bank references for the Giver used to identify them when
+            importing donations.
+          type: array
+          items:
+            type: string
+            pattern: ^[^,]+$
+            minLength: 1
+          example:
+            - JaneSmith
+            - JohnDoe
+        is_couple:
+          description: >-
+            Whether the Giver is a couple. This can only be true when the linked
+            Contact has a relationship status of couple. The spouse's first name
+            and last name will be sourced from the Contact's spouse details.
+          type: boolean
+          example: true
+          default: false
+        giftaid_percentage_giver:
+          description: >-
+            The percentage of Gift Aid contributions attributed to the Giver. 
+
+            Only used for UK accounts when `is_couple` is `true`.
+
+
+            For couples, any remaining percentage is attributed to the spouse.
+
+            If omitted, this defaults to 100% for the Giver and 0% for the
+            spouse.
+          type: integer
+          example: 50
+          default: 100
+          maximum: 100
+          minimum: 0
+        site_ids:
+          description: The Giver's site ID in a single item array.
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          example:
+            - 1
+          maxItems: 1
+          minItems: 1
+        custom_fields:
+          description: Custom Field responses for this resource
+          type: array
+          items:
+            oneOf:
+              - type: object
+                title: Text Field
+                description: A Custom Field for this resource
+                properties:
+                  id:
+                    description: The ID of the Custom Field
+                    type: integer
+                    example: 1
+                    minimum: 1
+                  field_type:
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    type: string
+                    example: text
+                    enum:
+                      - text
+                      - textarea
+                      - phone
+                      - date
+                  value:
+                    description: The raw value of a text, textarea, phone or date.
+                    type: string
+                    example: I like the songs.
+                    minLength: 0
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
+              - type: object
+                title: Email Field
+                description: A Custom Field for this resource
+                properties:
+                  id:
+                    description: The ID of the Custom Field
+                    type: integer
+                    example: 1
+                    minimum: 1
+                  field_type:
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    type: string
+                    const: email
+                  value:
+                    description: The raw value of an email.
+                    type: string
+                    format: email
+                    example: support@churchsuite.com
+                    maxLength: 100
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
+              - type: object
+                title: UUID Field
+                description: A Custom Field for this resource
+                properties:
+                  id:
+                    description: The ID of the Custom Field
+                    type: integer
+                    example: 1
+                    minimum: 1
+                  field_type:
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    type: string
+                    example: radio
+                    enum:
+                      - radio
+                      - select
+                  value:
+                    description: >-
+                      The UUID of the selected response for a radio or select
+                      field.
+                    type: object
+                    example:
+                      id: ffbfc9fd-4579-4370-9783-2e4390cd0e30
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: The UUID
+                        example: ffbfc9fd-4579-4370-9783-2e4390cd0e30
+                        minLength: 36
+                        maxLength: 36
+                    required:
+                      - id
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
+              - type: object
+                title: UUID List Field
+                description: A Custom Field for this resource
+                properties:
+                  id:
+                    description: The ID of the Custom Field
+                    type: integer
+                    example: 1
+                    minimum: 1
+                  field_type:
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    type: string
+                    const: checkbox
+                  value:
+                    description: >-
+                      A list of UUIDs of the selected responses for a checkbox
+                      field.
+                    type: array
+                    items:
+                      type: object
+                      description: The UUID of the selected response for a checkbox field.
+                      example:
+                        id: ffbfc9fd-4579-4370-9783-2e4390cd0e30
+                      properties:
+                        id:
+                          description: The UUID
+                          type: string
+                          format: uuid
+                          example: ffbfc9fd-4579-4370-9783-2e4390cd0e30
+                          maxLength: 36
+                          minLength: 36
+                      required:
+                        - id
+                      additionalProperties: false
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
+              - type: object
+                title: Address Field
+                description: An address Custom Field for this resource
+                properties:
+                  id:
+                    description: The ID of the Custom Field
+                    type: integer
+                    format: int32
+                    example: 1
+                    minimum: 1
+                  field_type:
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    type: string
+                    const: address
+                  value:
+                    $ref: '#/components/schemas/GiverAddNonContact/properties/address'
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
+      additionalProperties: false
+      required:
+        - contact_id
+        - site_ids
+      title: Create a Contact Giver
+    GiverAddNonContact:
+      description: Create a Giver not linked to an active Contact
+      type: object
+      properties:
+        reference:
+          description: >-
+            The unique reference identifier for the Giver. If this is not in the
+            request a reference will be generated using the standard ChurchSuite
+            reference format G-xxxx.
+          type: string
+          example: G-0128
+          maxLength: 15
+          minLength: 3
+        bank_references:
+          description: >-
+            An array of bank references for the Giver used to identify them when
+            importing donations.
+          type: array
+          items:
+            type: string
+            pattern: ^[^,]+$
+            minLength: 1
+          example:
+            - JaneSmith
+            - JohnDoe
+        first_name:
+          description: The Giver's first name.
+          type: string
+          example: Kev
+          maxLength: 50
+          minLength: 1
+        last_name:
+          description: The Giver's last name.
+          type: string
+          example: Bramley
+          maxLength: 50
+          minLength: 1
+        mobile:
+          description: The Giver's mobile number.
+          type: string
+          example: '07700700153'
+          maxLength: 20
+        email:
+          description: The Giver's email address.
+          type: string
+          format: email
+          example: kevbramley@kingshopechurch.com
+          maxLength: 100
+        telephone:
+          description: The Giver's phone number.
+          type: string
+          example: '01154960231'
+          maxLength: 20
+        spouse:
+          description: >-
+            The Giver's spouse details. If present the Giver is will be treated
+            as a couple. If omitted, the Giver will be treated as an individual.
+          type: object
+          additionalProperties: false
+          properties:
+            first_name:
+              description: The spouse's first name.
+              type: string
+              example: John
+              maxLength: 50
+              minLength: 1
+            last_name:
+              description: The spouse's last name.
+              type: string
+              example: Smith
+              maxLength: 50
+              minLength: 1
+          required:
+            - first_name
+            - last_name
+        giftaid_percentage_giver:
+          description: >-
+            The percentage of Gift Aid contributions attributed to the Giver. 
+
+            Only used for UK accounts when `spouse` is provided.
+
+
+            For couples, any remaining percentage is attributed to the spouse.
+
+            If omitted, this defaults to 100% for the Giver and 0% for the
+            spouse.
+          type: integer
+          example: 50
+          default: 100
+          maximum: 100
+          minimum: 0
+        site_ids:
+          description: The Giver's site ID in a single item array.
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          example:
+            - 1
+          maxItems: 1
+          minItems: 1
+        address:
+          description: A street Address.
+          type: object
+          additionalProperties: false
+          properties:
+            line_1:
+              description: The first line of the Address
+              type: string
+              example: Floor 2
+              maxLength: 100
+              minLength: 1
+            line_2:
+              description: The second line of the Address
+              type: string
+              example: 1 Broadway
+              maxLength: 100
+              minLength: 1
+            line_3:
+              description: The third line of the Address
+              type: string
+              example: Lace Market
+              maxLength: 100
+              minLength: 1
+            city:
+              description: The city of the Address
+              type: string
+              example: Nottingham
+              maxLength: 50
+              minLength: 1
+            county:
+              description: The county of the Address
+              type: string
+              example: Nottinghamshire
+              maxLength: 50
+              minLength: 1
+            country:
+              description: The country of the Address, in ISO3166 alpha 2 format
+              type: string
+              example: GB
+              maxLength: 2
+              minLength: 2
+            postcode:
+              description: The postcode of the Address
+              type: string
+              example: NG1 1PR
+              pattern: ^([a-zA-Z0-9\-\s]{3,10})?$
+        custom_fields:
+          $ref: '#/components/schemas/GiverAddContact/properties/custom_fields'
+        communication:
+          description: The Giver's communication preferences.
+          type: object
+          additionalProperties: false
+          properties:
+            general_email:
+              description: Whether this Giver can receive general emails.
+              type: boolean
+              example: false
+            general_sms:
+              description: Whether this Giver can receive general SMS messages.
+              type: boolean
+              example: true
+          required:
+            - general_email
+            - general_sms
+      additionalProperties: false
+      required:
+        - first_name
+        - last_name
+        - site_ids
+      title: Create a Non-Contact Giver
     PledgeAddOneOff:
       description: Create a one-off Pledge, to donate a certain amount on a certain date.
       type: object
@@ -28744,6 +29272,7 @@ components:
                 type: string
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -28754,6 +29283,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Organisation/properties/office_address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -28797,7 +29327,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
@@ -31392,6 +31921,219 @@ components:
         - created_by
         - modified_at
         - modified_by
+    CustomField1:
+      description: A Custom Field, as found in several modules
+      type: object
+      properties:
+        id:
+          description: The ID of the Custom Field.
+          type: integer
+          example: 1
+        order:
+          description: Order the Custom Field appears.
+          type: integer
+          example: 1
+        type:
+          description: The Custom Field type.
+          type: string
+          example: text
+          enum:
+            - address
+            - text
+            - textarea
+            - checkbox
+            - radio
+            - select
+            - date
+            - email
+            - phone
+        name:
+          description: Name of the Custom Field.
+          type: string
+          example: Receive weekly newsletter
+        help:
+          description: Some text to help explain the purpose of the field.
+          type:
+            - string
+            - 'null'
+          example: Tick if you would like to receive the weekly newsletter or not.
+        options:
+          description: >-
+            Field types checkbox, radio or select - will contain options for the
+            field
+          type:
+            - array
+            - 'null'
+          items:
+            type: object
+            properties:
+              help:
+                description: Help text describing the option.
+                type: string
+                example: >-
+                  Selecting this option will opt you into receiving our weekly
+                  newsletters.
+              id:
+                description: UUID of the option.
+                type: string
+                format: uuid
+                example: ffbfc9fd-4579-4370-9783-2e4390cd0e30
+              name:
+                description: Name of the option.
+                type: string
+                example: Yes I would love to receive the newsletter!
+              status:
+                description: Status of the option.
+                type: string
+                example: active
+                enum:
+                  - active
+                  - archived
+            required:
+              - id
+              - name
+              - status
+            additionalProperties: false
+        required:
+          description: Whether the field is required or not.
+          type: boolean
+          example: true
+        visible_to:
+          description: >-
+            Who the resource is visible to, or null if there are no
+            restrictions.
+          type:
+            - object
+            - 'null'
+          additionalProperties: false
+          properties:
+            just_me:
+              description: Whether the resource is visible to just the current user or not.
+              type: boolean
+              example: false
+            user_group_ids:
+              description: List of user group IDs the resource is visible to.
+              type: array
+              items:
+                type: integer
+                minimum: 1
+              example:
+                - 1
+                - 5
+                - 10
+          required:
+            - just_me
+            - user_group_ids
+        settings:
+          description: Settings relating to My, Embed and Connect.
+          type:
+            - object
+            - 'null'
+          properties:
+            my:
+              description: My ChurchSuite and My Consent settings.
+              type: object
+              additionalProperties: false
+              properties:
+                editable:
+                  description: Whether the field is editable in My.
+                  type: boolean
+                  example: false
+                viewable:
+                  description: Whether the field is viewable in My.
+                  type: boolean
+                  example: true
+                required:
+                  description: Whether the field is a required in My.
+                  type: boolean
+                  example: false
+              required:
+                - editable
+                - viewable
+                - required
+            embed:
+              description: Embed settings.
+              type: object
+              additionalProperties: false
+              properties:
+                editable:
+                  description: Whether the field is editable in Embed.
+                  type: boolean
+                  example: false
+                viewable:
+                  description: Whether the field is viewable in Embed.
+                  type: boolean
+                  example: true
+                required:
+                  description: Whether the field is required in Embed.
+                  type: boolean
+                  example: false
+              required:
+                - editable
+                - viewable
+                - required
+            connect:
+              description: Connect settings.
+              type: object
+              additionalProperties: false
+              properties:
+                editable:
+                  description: Whether the field is editable in Connect.
+                  type: boolean
+                  example: false
+                viewable:
+                  description: Whether the field is viewable in Connect.
+                  type: boolean
+                  example: true
+                required:
+                  description: Whether the field is required in Connect.
+                  type: boolean
+                  example: false
+              required:
+                - editable
+                - viewable
+                - required
+        created_at:
+          description: Date and time the Custom Field was created.
+          type:
+            - string
+            - 'null'
+          format: date-time
+          example: '2022-11-17T16:48:13Z'
+        created_by:
+          description: The user who created the Custom Field.
+          type:
+            - string
+            - 'null'
+          example: import
+        modified_at:
+          description: Date and time the Custom Field was last modified.
+          type:
+            - string
+            - 'null'
+          format: date-time
+          example: '2022-11-17T16:48:13Z'
+        modified_by:
+          description: The user who last modified the Custom Field.
+          type:
+            - string
+            - 'null'
+          example: import
+      additionalProperties: false
+      required:
+        - id
+        - order
+        - type
+        - name
+        - help
+        - options
+        - required
+        - visible_to
+        - settings
+        - created_at
+        - created_by
+        - modified_at
+        - modified_by
     Group1:
       description: A single Group from the Small Groups module.
       type: object
@@ -31631,6 +32373,7 @@ components:
                 type: string
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -31641,6 +32384,70 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - type:
+                      - object
+                      - 'null'
+                    description: A street Address.
+                    properties:
+                      line_1:
+                        description: The first line of the Address
+                        type: string
+                        example: Floor 2
+                      line_2:
+                        description: The second line of the Address
+                        type: string
+                        example: 1 Broadway
+                      line_3:
+                        description: The third line of the Address
+                        type:
+                          - string
+                          - 'null'
+                        example: Lace Market
+                      city:
+                        description: The city of the Address
+                        type: string
+                        example: Nottingham
+                      county:
+                        description: The county of the Address
+                        type: string
+                        example: Nottinghamshire
+                      country:
+                        description: The country of the Address, in ISO3166 alpha 2 format
+                        type:
+                          - string
+                          - 'null'
+                        example: GB
+                        maxLength: 2
+                        minLength: 2
+                      postcode:
+                        description: The postcode of the Address
+                        type: string
+                        example: NG1 1PR
+                      latitude:
+                        description: The latitude of the Address, to 6 decimal places
+                        type:
+                          - number
+                          - 'null'
+                        format: float
+                        example: 52.952089
+                      longitude:
+                        description: The longitude of the Address, to 6 decimal places
+                        type:
+                          - number
+                          - 'null'
+                        format: float
+                        example: -1.1448
+                    required:
+                      - line_1
+                      - line_2
+                      - line_3
+                      - city
+                      - county
+                      - country
+                      - postcode
+                      - latitude
+                      - longitude
+                    additionalProperties: false
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -31684,7 +32491,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
@@ -32086,90 +32892,6 @@ components:
         - joined_date
         - status
         - privacy
-    Note3:
-      description: A single Note, as found in multiple modules.
-      type: object
-      properties:
-        id:
-          description: The ID of the Note.
-          type: integer
-          example: 1
-          minimum: 1
-          readOnly: true
-        content:
-          description: The content of the Note.
-          example: Had a conversation about this on 12th of July.
-          type: string
-        pinned:
-          description: Whether the Note has been pinned.
-          type: boolean
-          example: true
-        visible_to:
-          description: >-
-            Who the resource is visible to, or null if there are no
-            restrictions.
-          type:
-            - object
-            - 'null'
-          additionalProperties: false
-          properties:
-            just_me:
-              description: Whether the resource is visible to just the current user or not.
-              type: boolean
-              example: false
-            user_group_ids:
-              description: List of user group IDs the resource is visible to.
-              type: array
-              items:
-                type: integer
-                minimum: 1
-              example:
-                - 1
-                - 5
-                - 10
-          required:
-            - just_me
-            - user_group_ids
-        created_at:
-          description: Date and time the Note was created.
-          type:
-            - string
-            - 'null'
-          format: date-time
-          example: '2014-04-25T10:10:32Z'
-          readOnly: true
-        created_by:
-          description: The user who created the Note.
-          type:
-            - string
-            - 'null'
-          example: neil
-          readOnly: true
-        modified_at:
-          description: Date and time the Note was last modified.
-          type:
-            - string
-            - 'null'
-          format: date-time
-          example: '2023-09-19T14:52:40Z'
-          readOnly: true
-        modified_by:
-          description: The user who last modified the Note.
-          type:
-            - string
-            - 'null'
-          example: anthony
-          readOnly: true
-      additionalProperties: false
-      required:
-        - id
-        - content
-        - pinned
-        - visible_to
-        - created_at
-        - created_by
-        - modified_at
-        - modified_by
     NoteAdd3:
       type: object
       properties:

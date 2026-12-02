@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.116.0
+  version: 2.118.0
   title: Network Module
   description: >-
     The Network module is designed for networks/denominations to manage the
@@ -1595,6 +1595,7 @@ components:
           description: The Custom Field type.
           example: text
           enum:
+            - address
             - text
             - textarea
             - checkbox
@@ -1654,6 +1655,8 @@ components:
           type: boolean
           description: Whether the field is required or not.
           example: true
+        visible_to:
+          $ref: '#/components/schemas/KeyDate/properties/visible_to'
         settings:
           type:
             - object
@@ -1757,6 +1760,7 @@ components:
         - help
         - options
         - required
+        - visible_to
         - settings
         - created_at
         - created_by
@@ -2615,6 +2619,7 @@ components:
                   response belongs to.
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -2625,6 +2630,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Organisation/properties/office_address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -2668,7 +2674,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value

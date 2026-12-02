@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.116.0
+  version: 2.118.0
   title: Address Book Module
   description: >-
     The Address Book module manages all adult contacts associated with your
@@ -2912,6 +2912,7 @@ components:
                   response belongs to.
                 example: text
                 enum:
+                  - address
                   - checkbox
                   - date
                   - email
@@ -2922,6 +2923,7 @@ components:
                   - textarea
               value:
                 oneOf:
+                  - $ref: '#/components/schemas/Contact/properties/address'
                   - type: string
                     description: The raw value of a text, textarea, email, phone or date.
                     example: support@churchsuite.com
@@ -2965,7 +2967,6 @@ components:
                       required:
                         - id
                       additionalProperties: false
-                  - type: 'null'
             required:
               - id
               - value
@@ -3497,6 +3498,29 @@ components:
                   - field_type
                   - value
                 additionalProperties: false
+              - type: object
+                title: Address Field
+                description: An address Custom Field for this resource
+                properties:
+                  id:
+                    type: integer
+                    format: int32
+                    description: The ID of the Custom Field
+                    minimum: 1
+                    example: 1
+                  field_type:
+                    type: string
+                    description: >-
+                      A discriminator to determine the type of Custom Field this
+                      response belongs to.
+                    const: address
+                  value:
+                    $ref: '#/components/schemas/ContactAdd/properties/address'
+                required:
+                  - id
+                  - field_type
+                  - value
+                additionalProperties: false
         communication:
           type: object
           description: >-
@@ -3911,6 +3935,7 @@ components:
           description: The Custom Field type.
           example: text
           enum:
+            - address
             - text
             - textarea
             - checkbox
@@ -3970,6 +3995,8 @@ components:
           type: boolean
           description: Whether the field is required or not.
           example: true
+        visible_to:
+          $ref: '#/components/schemas/Tag/properties/visible_to'
         settings:
           type:
             - object
@@ -4073,6 +4100,7 @@ components:
         - help
         - options
         - required
+        - visible_to
         - settings
         - created_at
         - created_by
