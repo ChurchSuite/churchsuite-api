@@ -5,6 +5,12 @@ All notable changes to this project should be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.119.0] - 2026-12-02
+
+### Deprecated
+
+- Deprecated `GET /attendance/gatherings` and `GET /attendance/gatherings/{id}`. Use the corresponding account gathering endpoints, `GET /account/gatherings` and `GET /account/gatherings/{id}`, instead.
+
 ## [2.118.0] - 2026-12-02
 
 ### Added

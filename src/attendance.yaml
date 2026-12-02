@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.118.0
+  version: 2.119.0
   title: Attendance Module
   description: >-
     The Attendance module is the core repository for maintaining historic
@@ -30,7 +30,9 @@ tags:
       url: https://support.churchsuite.com/article/657-getting-started-with-the-attendance-module
   - name: Gatherings
     parent: Attendance Module
-    description: Add each gathering you want to record attendance for.
+    description: >-
+      Attendance gathering endpoints are deprecated. Use account gatherings
+      instead.
     externalDocs:
       description: >-
         Explore our large database of online support articles for step-by-step
@@ -77,11 +79,13 @@ paths:
           minimum: 1
     get:
       summary: Get a gathering
-      description: Retrieve a single gathering identified by ID.
+      description: >-
+        Deprecated. Use `GET /account/gatherings/{id}` instead to retrieve a
+        gathering by ID.
+      deprecated: true
       x-mcp:
         description: >-
-          Use to get the gathering with this ID. A gathering represents an
-          occasion where people meet in person or online. For attendance
+          Deprecated. Use `get_account_gathering` instead. For attendance
           records, use `list_attendance_records` with `gathering_ids[]`.
       operationId: get_attendance_gathering
       security:
@@ -115,13 +119,12 @@ paths:
   /attendance/gatherings:
     get:
       summary: List gatherings
-      description: Returns a list of gatherings, sorted alphabetically by name.
+      description: Deprecated. Use `GET /account/gatherings` instead to list gatherings.
+      deprecated: true
       x-mcp:
         description: >-
-          Use `site_ids[]`, `status`, or `q` to select gatherings. A gathering
-          represents an occasion where people meet in person or online. For
-          attendance records, use `list_attendance_records` with
-          `gathering_ids[]`.
+          Deprecated. Use `list_account_gatherings` instead. For attendance
+          records, use `list_attendance_records` with `gathering_ids[]`.
       operationId: list_attendance_gatherings
       parameters:
         - in: query

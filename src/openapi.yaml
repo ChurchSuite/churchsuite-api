@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.118.0
+  version: 2.119.0
   title: ChurchSuite API - v2
   description: >-
     Access data from your ChurchSuite account over RESTful endpoints, returning
@@ -3083,7 +3083,9 @@ paths:
     get:
       operationId: get_attendance_gathering
       summary: Get a gathering
-      description: Retrieve a single gathering identified by ID.
+      description: >-
+        Deprecated. Use `GET /account/gatherings/{id}` instead to retrieve a
+        gathering by ID.
       responses:
         '200':
           description: OK Success
@@ -3105,6 +3107,7 @@ paths:
           $ref: '#/components/responses/404'
         '429':
           $ref: '#/components/responses/429'
+      deprecated: true
       security:
         - oauth_token:
             - full_access
@@ -3116,7 +3119,7 @@ paths:
     get:
       operationId: list_attendance_gatherings
       summary: List gatherings
-      description: Returns a list of gatherings, sorted alphabetically by name.
+      description: Deprecated. Use `GET /account/gatherings` instead to list gatherings.
       parameters:
         - name: gathering_ids[]
           in: query
@@ -3178,6 +3181,7 @@ paths:
           $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      deprecated: true
       security:
         - oauth_token:
             - full_access
@@ -33506,7 +33510,9 @@ tags:
       url: https://support.churchsuite.com/article/657-getting-started-with-the-attendance-module
   - name: Gatherings
     parent: Attendance Module
-    description: Add each gathering you want to record attendance for.
+    description: >-
+      Attendance gathering endpoints are deprecated. Use account gatherings
+      instead.
     externalDocs:
       description: >-
         Explore our large database of online support articles for step-by-step
