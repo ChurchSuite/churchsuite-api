@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.119.0
+  version: 2.121.1
   title: ChurchSuite API - v2
   description: >-
     Access data from your ChurchSuite account over RESTful endpoints, returning
@@ -266,6 +266,17 @@ paths:
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
         - $ref: '#/components/parameters/PaginationPerPage'
+        - name: gathering_ids[]
+          in: query
+          description: >-
+            Filter records to those matching values in the provided array. This
+            filter uses the logical OR operator.
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int32
+              minimum: 1
         - $ref: '#/components/parameters/SiteIds'
         - name: statuses[]
           in: query
@@ -2464,6 +2475,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
         '429':
           $ref: '#/components/responses/429'
       security:
@@ -6033,6 +6046,81 @@ paths:
                       description: The Event's category ID.
                       type: integer
                       example: 25
+                      minimum: 1
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up and update the supplied
+                        settings, or null to disable sign-up. Omit to keep the
+                        current settings.
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: false
+                      properties:
+                        capacity:
+                          description: >-
+                            The maximum number of people who can sign up. Use
+                            null to clear the limit.
+                          type:
+                            - integer
+                            - 'null'
+                          example: 200
+                          maximum: 99999
+                          minimum: 0
+                        sequence_signup:
+                          description: >-
+                            For an Event in a sequence, save sign-ups against
+                            the sequence.
+                          type: boolean
+                          example: true
+                        my_signup:
+                          description: Whether this Event can be signed up to in My.
+                          type: boolean
+                          example: true
+                        embed_signup:
+                          description: >-
+                            Whether this Event can be signed up to in Embed and
+                            Connect.
+                          type: boolean
+                          example: true
+                        allow_cancel:
+                          description: Whether a person can cancel a sign-up to this Event.
+                          type: boolean
+                          example: true
+                        confirmation_email:
+                          description: Confirmation email details.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            sender_email:
+                              description: >-
+                                The sender's email address for the confirmation
+                                email.
+                              type: string
+                              format: email
+                              example: admin@kingshopechurch.co.uk
+                            sender_name:
+                              description: The sender's name for the confirmation email.
+                              type: string
+                              example: Kings Hope Booking
+                            subject:
+                              description: The subject for the confirmation email.
+                              type: string
+                              example: You're booked!
+                            body:
+                              description: The html body for the confirmation email.
+                              type: string
+                              example: >-
+                                <div>Dear ::first_name::,</div>
+                                <div>&nbsp;</div> <div>Here are your
+                                details!</div>
+                          required:
+                            - sender_email
+                            - sender_name
+                            - subject
+                            - body
+                    location:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
                       description: Whether the Event belongs to All Sites.
                       type: boolean
@@ -6094,6 +6182,80 @@ paths:
                       description: The Event's category ID.
                       type: integer
                       example: 25
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up and update the supplied
+                        settings, or null to disable sign-up. Omit to keep the
+                        current settings.
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: false
+                      properties:
+                        capacity:
+                          description: >-
+                            The maximum number of people who can sign up. Use
+                            null to clear the limit.
+                          type:
+                            - integer
+                            - 'null'
+                          example: 200
+                          maximum: 99999
+                          minimum: 0
+                        sequence_signup:
+                          description: >-
+                            For an Event in a sequence, save sign-ups against
+                            the sequence.
+                          type: boolean
+                          example: true
+                        my_signup:
+                          description: Whether this Event can be signed up to in My.
+                          type: boolean
+                          example: true
+                        embed_signup:
+                          description: >-
+                            Whether this Event can be signed up to in Embed and
+                            Connect.
+                          type: boolean
+                          example: true
+                        allow_cancel:
+                          description: Whether a person can cancel a sign-up to this Event.
+                          type: boolean
+                          example: true
+                        confirmation_email:
+                          description: Confirmation email details.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            sender_email:
+                              description: >-
+                                The sender's email address for the confirmation
+                                email.
+                              type: string
+                              format: email
+                              example: admin@kingshopechurch.co.uk
+                            sender_name:
+                              description: The sender's name for the confirmation email.
+                              type: string
+                              example: Kings Hope Booking
+                            subject:
+                              description: The subject for the confirmation email.
+                              type: string
+                              example: You're booked!
+                            body:
+                              description: The html body for the confirmation email.
+                              type: string
+                              example: >-
+                                <div>Dear ::first_name::,</div>
+                                <div>&nbsp;</div> <div>Here are your
+                                details!</div>
+                          required:
+                            - sender_email
+                            - sender_name
+                            - subject
+                            - body
+                    location:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
                       description: Whether the Event belongs to All Sites.
                       type: boolean
@@ -6343,6 +6505,129 @@ paths:
                       description: The Event's category ID.
                       type: integer
                       example: 25
+                      minimum: 1
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up or null to disable it.
+                        Sign-up is enabled by default.
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: false
+                      properties:
+                        capacity:
+                          description: >-
+                            The maximum number of people who can sign up. Use
+                            null to clear the limit.
+                          type:
+                            - integer
+                            - 'null'
+                          example: 200
+                          maximum: 99999
+                          minimum: 0
+                        sequence_signup:
+                          description: >-
+                            For an Event in a sequence, save sign-ups against
+                            the sequence.
+                          type: boolean
+                          example: true
+                        my_signup:
+                          description: Whether this Event can be signed up to in My.
+                          type: boolean
+                          example: true
+                        embed_signup:
+                          description: >-
+                            Whether this Event can be signed up to in Embed and
+                            Connect.
+                          type: boolean
+                          example: true
+                        allow_cancel:
+                          description: Whether a person can cancel a sign-up to this Event.
+                          type: boolean
+                          example: true
+                        confirmation_email:
+                          description: Confirmation email details.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            sender_email:
+                              description: >-
+                                The sender's email address for the confirmation
+                                email.
+                              type: string
+                              format: email
+                              example: admin@kingshopechurch.co.uk
+                            sender_name:
+                              description: The sender's name for the confirmation email.
+                              type: string
+                              example: Kings Hope Booking
+                            subject:
+                              description: The subject for the confirmation email.
+                              type: string
+                              example: You're booked!
+                            body:
+                              description: The html body for the confirmation email.
+                              type: string
+                              example: >-
+                                <div>Dear ::first_name::,</div>
+                                <div>&nbsp;</div> <div>Here are your
+                                details!</div>
+                          required:
+                            - sender_email
+                            - sender_name
+                            - subject
+                            - body
+                    location:
+                      description: >-
+                        A physical or online location for the Event. Sending
+                        this object replaces the current location details.
+                      oneOf:
+                        - title: Online location
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              const: online
+                            name:
+                              description: The name of the online location.
+                              type: string
+                              example: Zoom
+                              maxLength: 100
+                            url:
+                              description: The HTTP or HTTPS link for the online location.
+                              type: string
+                              format: uri
+                              example: https://zoom.us/j/123456789
+                              maxLength: 250
+                              pattern: ^[Hh][Tt][Tt][Pp][Ss]?://
+                          required:
+                            - type
+                            - name
+                            - url
+                          additionalProperties: false
+                        - title: Physical location
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              const: physical
+                            name:
+                              description: The name of the physical location.
+                              type: string
+                              example: Community Hall
+                              maxLength: 100
+                            address:
+                              description: >-
+                                The address or postcode of the physical
+                                location.
+                              type: string
+                              example: NG1 1PR
+                              maxLength: 100
+                          required:
+                            - type
+                            - name
+                            - address
+                          additionalProperties: false
                     all_sites:
                       description: Whether the Event belongs to All Sites.
                       type: boolean
@@ -6402,6 +6687,79 @@ paths:
                       description: The Event's category ID.
                       type: integer
                       example: 25
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up or null to disable it.
+                        Sign-up is enabled by default.
+                      type:
+                        - object
+                        - 'null'
+                      additionalProperties: false
+                      properties:
+                        capacity:
+                          description: >-
+                            The maximum number of people who can sign up. Use
+                            null to clear the limit.
+                          type:
+                            - integer
+                            - 'null'
+                          example: 200
+                          maximum: 99999
+                          minimum: 0
+                        sequence_signup:
+                          description: >-
+                            For an Event in a sequence, save sign-ups against
+                            the sequence.
+                          type: boolean
+                          example: true
+                        my_signup:
+                          description: Whether this Event can be signed up to in My.
+                          type: boolean
+                          example: true
+                        embed_signup:
+                          description: >-
+                            Whether this Event can be signed up to in Embed and
+                            Connect.
+                          type: boolean
+                          example: true
+                        allow_cancel:
+                          description: Whether a person can cancel a sign-up to this Event.
+                          type: boolean
+                          example: true
+                        confirmation_email:
+                          description: Confirmation email details.
+                          type: object
+                          additionalProperties: false
+                          properties:
+                            sender_email:
+                              description: >-
+                                The sender's email address for the confirmation
+                                email.
+                              type: string
+                              format: email
+                              example: admin@kingshopechurch.co.uk
+                            sender_name:
+                              description: The sender's name for the confirmation email.
+                              type: string
+                              example: Kings Hope Booking
+                            subject:
+                              description: The subject for the confirmation email.
+                              type: string
+                              example: You're booked!
+                            body:
+                              description: The html body for the confirmation email.
+                              type: string
+                              example: >-
+                                <div>Dear ::first_name::,</div>
+                                <div>&nbsp;</div> <div>Here are your
+                                details!</div>
+                          required:
+                            - sender_email
+                            - sender_name
+                            - subject
+                            - body
+                    location:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
                       description: Whether the Event belongs to All Sites.
                       type: boolean
@@ -8868,6 +9226,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
         '429':
           $ref: '#/components/responses/429'
       security:
@@ -12482,6 +12842,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
         '429':
           $ref: '#/components/responses/429'
       security:
@@ -23053,34 +23415,7 @@ components:
               type: boolean
               example: true
             confirmation_email:
-              description: Confirmation email details.
-              type: object
-              additionalProperties: false
-              properties:
-                sender_email:
-                  description: The sender's email address for the confirmation email.
-                  type: string
-                  format: email
-                  example: admin@kingshopechurch.co.uk
-                sender_name:
-                  description: The sender's name for the confirmation email.
-                  type: string
-                  example: Kings Hope Booking
-                subject:
-                  description: The subject for the confirmation email.
-                  type: string
-                  example: You're booked!
-                body:
-                  description: The html body for the confirmation email.
-                  type: string
-                  example: >-
-                    <div>Dear ::first_name::,</div> <div>&nbsp;</div> <div>Here
-                    are your details!</div>
-              required:
-                - sender_email
-                - sender_name
-                - subject
-                - body
+              $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/signup_options/properties/confirmation_email'
           required:
             - capacity
             - sequence_signup
@@ -27211,8 +27546,8 @@ components:
                 The Person's type, indicating whether they are a Child, Contact,
                 Customer or Giver.
               type: string
-              example: children_child
-              const: children_child
+              example: giving_giver
+              const: giving_giver
             id:
               description: The Person's ID.
               type: integer

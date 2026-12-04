@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.119.0
+  version: 2.121.1
   title: Calendar Module
   description: Manage events, sign-ups and staff leave across your account.
   termsOfService: https://churchsuite.com/terms-of-service/
@@ -475,6 +475,81 @@ paths:
                       type: integer
                       description: The Event's category ID.
                       example: 25
+                      minimum: 1
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up and update the supplied
+                        settings, or null to disable sign-up. Omit to keep the
+                        current settings.
+                      type: &ref_0
+                        - object
+                        - 'null'
+                      properties: &ref_1
+                        capacity:
+                          type:
+                            - integer
+                            - 'null'
+                          minimum: 0
+                          maximum: 99999
+                          description: >-
+                            The maximum number of people who can sign up. Use
+                            null to clear the limit.
+                          example: 200
+                        sequence_signup:
+                          type: boolean
+                          description: >-
+                            For an Event in a sequence, save sign-ups against
+                            the sequence.
+                          example: true
+                        my_signup:
+                          type: boolean
+                          description: Whether this Event can be signed up to in My.
+                          example: true
+                        embed_signup:
+                          type: boolean
+                          description: >-
+                            Whether this Event can be signed up to in Embed and
+                            Connect.
+                          example: true
+                        allow_cancel:
+                          type: boolean
+                          description: Whether a person can cancel a sign-up to this Event.
+                          example: true
+                        confirmation_email:
+                          type: object
+                          description: Confirmation email details.
+                          properties:
+                            sender_email:
+                              type: string
+                              format: email
+                              description: >-
+                                The sender's email address for the confirmation
+                                email.
+                              example: admin@kingshopechurch.co.uk
+                            sender_name:
+                              type: string
+                              description: The sender's name for the confirmation email.
+                              example: Kings Hope Booking
+                            subject:
+                              type: string
+                              description: The subject for the confirmation email.
+                              example: You're booked!
+                            body:
+                              type: string
+                              description: The html body for the confirmation email.
+                              example: >-
+                                <div>Dear ::first_name::,</div>
+                                <div>&nbsp;</div> <div>Here are your
+                                details!</div>
+                          required:
+                            - sender_email
+                            - sender_name
+                            - subject
+                            - body
+                          additionalProperties: false
+                      additionalProperties: false
+                    location:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
                       type: boolean
                       description: Whether the Event belongs to All Sites.
@@ -536,6 +611,16 @@ paths:
                       type: integer
                       description: The Event's category ID.
                       example: 25
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up and update the supplied
+                        settings, or null to disable sign-up. Omit to keep the
+                        current settings.
+                      type: *ref_0
+                      properties: *ref_1
+                      additionalProperties: false
+                    location:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
                       type: boolean
                       description: Whether the Event belongs to All Sites.
@@ -797,6 +882,65 @@ paths:
                       type: integer
                       description: The Event's category ID.
                       example: 25
+                      minimum: 1
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up or null to disable it.
+                        Sign-up is enabled by default.
+                      type: *ref_0
+                      properties: *ref_1
+                      additionalProperties: false
+                    location:
+                      description: >-
+                        A physical or online location for the Event. Sending
+                        this object replaces the current location details.
+                      oneOf:
+                        - title: Online location
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              const: online
+                            name:
+                              type: string
+                              description: The name of the online location.
+                              maxLength: 100
+                              example: Zoom
+                            url:
+                              type: string
+                              description: The HTTP or HTTPS link for the online location.
+                              format: uri
+                              pattern: ^[Hh][Tt][Tt][Pp][Ss]?://
+                              maxLength: 250
+                              example: https://zoom.us/j/123456789
+                          required:
+                            - type
+                            - name
+                            - url
+                          additionalProperties: false
+                        - title: Physical location
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              const: physical
+                            name:
+                              type: string
+                              description: The name of the physical location.
+                              maxLength: 100
+                              example: Community Hall
+                            address:
+                              type: string
+                              description: >-
+                                The address or postcode of the physical
+                                location.
+                              maxLength: 100
+                              example: NG1 1PR
+                          required:
+                            - type
+                            - name
+                            - address
+                          additionalProperties: false
                     all_sites:
                       type: boolean
                       description: Whether the Event belongs to All Sites.
@@ -856,6 +1000,15 @@ paths:
                       type: integer
                       description: The Event's category ID.
                       example: 25
+                    signup_options:
+                      description: >-
+                        Send an object to enable sign-up or null to disable it.
+                        Sign-up is enabled by default.
+                      type: *ref_0
+                      properties: *ref_1
+                      additionalProperties: false
+                    location:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
                       type: boolean
                       description: Whether the Event belongs to All Sites.
@@ -2206,34 +2359,7 @@ components:
               description: Whether a person can cancel a Sign-Up to this Event.
               example: true
             confirmation_email:
-              type: object
-              description: Confirmation email details.
-              properties:
-                sender_email:
-                  type: string
-                  format: email
-                  description: The sender's email address for the confirmation email.
-                  example: admin@kingshopechurch.co.uk
-                sender_name:
-                  type: string
-                  description: The sender's name for the confirmation email.
-                  example: Kings Hope Booking
-                subject:
-                  type: string
-                  description: The subject for the confirmation email.
-                  example: You're booked!
-                body:
-                  type: string
-                  description: The html body for the confirmation email.
-                  example: >-
-                    <div>Dear ::first_name::,</div> <div>&nbsp;</div> <div>Here
-                    are your details!</div>
-              required:
-                - sender_email
-                - sender_name
-                - subject
-                - body
-              additionalProperties: false
+              $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/signup_options/properties/confirmation_email'
           required:
             - capacity
             - sequence_signup

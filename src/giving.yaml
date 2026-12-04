@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.119.0
+  version: 2.121.1
   title: Giving Module
   description: >-
     This module is designed to help manage the donations you receive and the
@@ -3797,8 +3797,8 @@ components:
                 The Person's type, indicating whether they are a Child, Contact,
                 Customer or Giver.
               type: string
-              example: children_child
-              const: children_child
+              example: giving_giver
+              const: giving_giver
             id:
               description: The Person's ID.
               type: integer

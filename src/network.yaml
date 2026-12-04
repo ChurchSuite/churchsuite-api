@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.119.0
+  version: 2.121.1
   title: Network Module
   description: >-
     The Network module is designed for networks/denominations to manage the
@@ -527,6 +527,8 @@ paths:
           $ref: '#/components/responses/403'
         '404':
           $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
         '429':
           $ref: '#/components/responses/429'
       tags:
@@ -1539,6 +1541,40 @@ components:
                   message:
                     type: string
                     example: Not Found
+                required:
+                  - status
+                  - message
+                additionalProperties: false
+            required:
+              - error
+            additionalProperties: false
+    '409':
+      description: Conflict.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    enum:
+                      - 409
+                  errors:
+                    type: object
+                    example:
+                      name: >-
+                        A category with this name already exists. Please choose
+                        a different name.
+                    additionalProperties:
+                      type: string
+                  message:
+                    type: string
+                    example: >-
+                      A conflict exists that prevents your request from being
+                      completed.
                 required:
                   - status
                   - message

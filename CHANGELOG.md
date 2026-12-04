@@ -5,7 +5,31 @@ All notable changes to this project should be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.119.0] - 2026-12-02
+## [2.121.1] - 2026-12-04
+
+### Added
+
+- Added an optional `signup_options` field to `POST /calendar/events` and `PUT /calendar/events/{id}` to enable, configure, or disable event sign-up.
+
+### Fixed
+
+- Corrected `person.type` to `giving_giver` in the request schema for `POST /giving/flow_trackings`.
+
+## [2.120.1] - 2026-12-03
+
+### Added
+
+- Added an optional `location` field to `POST /calendar/events` and `PUT /calendar/events/{id}`. An online location takes a name and URL. A physical location takes a name and address.
+
+### Fixed
+
+- Added missing 409 response for Key Date deletion
+
+## [2.119.1] - 2026-12-02
+
+### Added
+
+- Added a `gathering_ids[]` filter to `GET /account/gatherings`.
 
 ### Deprecated
 
@@ -19,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.117.0] - 2026-11-30
 
-## Added
+### Added
 
 - Added new `address` option to `type` to the Custom Fields schema.
 - Added new `visible_to` property to the Custom Fields schema.
