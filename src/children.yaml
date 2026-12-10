@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.121.1
+  version: 2.122.0
   title: Children Module
   description: >-
     This module is for managing all the children and young people associated
@@ -2345,6 +2345,157 @@ paths:
           $ref: '#/components/responses/429'
       tags:
         - Children Key Dates
+  /children/parent_carers/{id}:
+    parameters:
+      - name: id
+        in: path
+        description: ID of the record to retrieve.
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 78
+    put:
+      summary: Update a parent/carer
+      description: >-
+        Update a single non-contact parent/carer identified by ID. To update a
+        parent/carer who is also a contact in the Address Book module, use
+        `addressbook/contacts/{id}` PUT.
+      x-mcp:
+        description: >-
+          Use to update a parent/carer who is not also a contact in the Address
+          Book module, with the specified ID. It does not update any
+          parent/carer relationships with children. To update a parent/carer who
+          is also a contact in the Address Book module, use `edit_contact` with
+          the contact ID.
+      operationId: edit_parent_carer
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - children.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParentCarerEdit'
+      responses:
+        '200':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ParentCarer'
+                required:
+                  - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '409':
+          $ref: '#/components/responses/409'
+        '429':
+          $ref: '#/components/responses/429'
+      tags:
+        - Parent/Carers
+  /children/parent_carer_relationships/{id}:
+    parameters:
+      - name: id
+        in: path
+        description: ID of the record to retrieve.
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 78
+    put:
+      summary: Update a parent/carer relationship
+      description: Update a single parent/carer relationship identified by ID.
+      x-mcp:
+        description: >-
+          Use to update the parent/carer relationship with the specified ID. A
+          relationship links a child to a parent/carer or an Address Book
+          contact. It records the relationship type and primary status.
+      operationId: edit_parent_carer_relationship
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParentCarerRelationshipEdit'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - children.write
+      responses:
+        '200':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ParentCarerRelationship'
+                required:
+                  - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '429':
+          $ref: '#/components/responses/429'
+      tags:
+        - Parent/Carers
+    delete:
+      summary: Delete a parent/carer relationship
+      description: >-
+        Delete a single parent/carer relationship identified by ID. If this is a
+        non-contact parent/carer and this is the last relationship linked to the
+        parent/carer, the parent/carer will also be deleted.
+      x-mcp:
+        description: >-
+          Use to delete the parent/carer relationship with the specified ID.
+          This removes the relationship record. It unlinks contacts and
+          non-contact parent/carers from the linked child. If the parent/carer
+          is not a contact and they longer have a relationship link to any
+          children, the parent/carer record will be deleted.
+      operationId: delete_parent_carer_relationship
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - children.write
+      responses:
+        '204':
+          description: Successfully deleted
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '404':
+          $ref: '#/components/responses/404'
+        '429':
+          $ref: '#/components/responses/429'
+      tags:
+        - Parent/Carers
   /children/parent_carer_relationships:
     get:
       summary: List parent/carer relationships
@@ -2399,6 +2550,58 @@ paths:
           $ref: '#/components/responses/401'
         '403':
           $ref: '#/components/responses/403'
+        '429':
+          $ref: '#/components/responses/429'
+      tags:
+        - Parent/Carers
+    post:
+      summary: Create a parent/carer relationship
+      description: >-
+        Create a parent/carer relationship with a child. A relationship can be
+        created between a contact in the Address Book, an existing non-contact
+        parent/carer, or a new non-contact parent/carer.
+      x-mcp:
+        description: >-
+          Link a parent/carer to a child. Use `contact_id` for an Address Book
+          contact, `parent_carer_id` for an existing non-contact parent/carer,
+          or `first_name` and `last_name` to create a new non-contact
+          parent/carer.
+      operationId: create_parent_carer_relationship
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ParentCarerRelationshipAddToContact'
+                - $ref: '#/components/schemas/ParentCarerRelationshipAddToNonContact'
+                - $ref: '#/components/schemas/ParentCarerRelationshipAddToNew'
+      security:
+        - oauth_token:
+            - full_access
+        - oauth_token:
+            - children.write
+      responses:
+        '201':
+          description: OK Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ParentCarerRelationship'
+                required:
+                  - data
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '409':
+          $ref: '#/components/responses/409'
         '429':
           $ref: '#/components/responses/429'
       tags:
@@ -6134,6 +6337,197 @@ components:
         - next_page
         - prev_page
       additionalProperties: false
+    ParentCarer:
+      type: object
+      description: A single Parent/Carer from the Children's module.
+      properties:
+        id:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          description: >-
+            The ID of a non-Contact Parent/Carer, or null if they are a Contact
+            in the Address Book.
+          example: 12
+        first_name:
+          type: string
+          description: Parent/Carer's first name.
+          example: Bart
+        last_name:
+          type: string
+          description: Parent/Carer's last name.
+          example: Simpson
+        is_contact:
+          type: boolean
+          description: Whether the Parent/Carer is a Contact or not.
+          example: true
+        contact_id:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          description: >-
+            The Parent/Carer's Contact ID if they are in the Address Book, or
+            null if they are not.
+          example: 78
+        mobile:
+          type: string
+          description: Parent/Carer's mobile number.
+          example: 07700 900 258
+        email:
+          type:
+            - string
+            - 'null'
+          format: email
+          description: Parent/Carer's email address.
+          example: bestgrandparent@parentcarers.com
+        telephone:
+          type: string
+          description: Parent/Carer's telephone number.
+          example: 01632 960 000
+        communication:
+          type: object
+          description: The Parent/Carer's communication preferences.
+          properties:
+            general_email:
+              type: boolean
+              description: >-
+                Whether this Parent/Carer has consented to receiving general
+                emails.
+              example: false
+            general_sms:
+              type: boolean
+              description: >-
+                Whether this Parent/Carer has consented to receiving general SMS
+                messages.
+              example: true
+            phone:
+              type: boolean
+              description: >-
+                Whether this Parent/Carer has consented to receiving phone
+                calls.
+              example: false
+          required:
+            - general_email
+            - general_sms
+            - phone
+          additionalProperties: false
+        status:
+          type: string
+          description: >-
+            Current status of the Parent/Carer, if the Parent/Carer is a Contact
+            this will reflect their Contact status, for non-Contacts
+            Parent/Carers this will always be active.
+          example: active
+          enum:
+            - active
+            - archived
+            - pending
+          default: active
+        created_at:
+          type:
+            - string
+            - 'null'
+          description: Date and time the Parent/Carer's record was last created.
+          format: date-time
+          example: '2023-09-19T14:52:40Z'
+        created_by:
+          type:
+            - string
+            - 'null'
+          description: The user who last created the Parent/Carer's record.
+          example: anthony
+        created_source:
+          type:
+            - string
+            - 'null'
+          description: >-
+            The source of the Parent/Carer - for example, an import CSV
+            filename.
+          example: neil
+        modified_at:
+          type:
+            - string
+            - 'null'
+          description: Date and time the Parent/Carer's record was last modified.
+          format: date-time
+          example: '2023-09-19T14:52:40Z'
+        modified_by:
+          type:
+            - string
+            - 'null'
+          description: The user who last modified the Parent/Carer's record.
+          example: anthony
+      required:
+        - id
+        - first_name
+        - last_name
+        - is_contact
+        - contact_id
+        - mobile
+        - email
+        - telephone
+        - communication
+        - status
+        - created_at
+        - created_by
+        - created_source
+        - modified_at
+        - modified_by
+      additionalProperties: false
+    ParentCarerEdit:
+      type: object
+      description: Edit Parent/Carer who is not a Contact.
+      minProperties: 1
+      properties:
+        first_name:
+          type: string
+          description: Parent/Carer's first name.
+          example: Jenny
+          maxLength: 50
+          minLength: 1
+        last_name:
+          type: string
+          description: Parent/Carer's last name.
+          example: Meadows
+          maxLength: 50
+          minLength: 1
+        mobile:
+          type: string
+          description: Parent/Carer's mobile number.
+          example: 07700 900 258
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          description: Parent/Carer's email address.
+          example: jenny@parentcarers.com
+          maxLength: 100
+        telephone:
+          type: string
+          description: Parent/Carer's telephone number.
+          example: 0115 496 0052
+          maxLength: 20
+        communication:
+          type: object
+          description: The Parent/Carer's communication preferences.
+          minProperties: 1
+          properties:
+            general_email:
+              type: boolean
+              description: >-
+                Whether this Parent/Carer has consented to receiving general
+                emails.
+              example: false
+            general_sms:
+              type: boolean
+              description: >-
+                Whether this Parent/Carer has consented to receiving general SMS
+                messages.
+              example: true
+          additionalProperties: false
+      additionalProperties: false
     ParentCarerRelationship:
       type: object
       description: >-
@@ -6174,134 +6568,7 @@ components:
           description: The order that the relationship appears in a list.
           example: 12
         parent_carer:
-          type: object
-          description: A single Parent/Carer from the Children's module.
-          properties:
-            first_name:
-              type: string
-              description: Parent/Carer's first name.
-              example: Bart
-            last_name:
-              type: string
-              description: Parent/Carer's last name.
-              example: Simpson
-            is_contact:
-              type: boolean
-              description: Whether the Parent/Carer is a Contact or not.
-              example: true
-            contact_id:
-              type:
-                - integer
-                - 'null'
-              minimum: 1
-              description: >-
-                The Parent/Carer's Contact ID if they are in the Address Book,
-                or null if they are not.
-              example: 78
-            mobile:
-              type: string
-              description: Parent/Carer's mobile number.
-              example: 07700 900 258
-            email:
-              type:
-                - string
-                - 'null'
-              format: email
-              description: Parent/Carer's email address.
-              example: bestgrandparent@parentcarers.com
-            telephone:
-              type: string
-              description: Parent/Carer's telephone number.
-              example: 01632 960 000
-            communication:
-              type: object
-              description: The Parent/Carer's communication preferences.
-              properties:
-                general_email:
-                  type: boolean
-                  description: >-
-                    Whether this Parent/Carer has consented to receiving general
-                    emails.
-                  example: false
-                general_sms:
-                  type: boolean
-                  description: >-
-                    Whether this Parent/Carer has consented to receiving general
-                    SMS messages.
-                  example: true
-                phone:
-                  type: boolean
-                  description: >-
-                    Whether this Parent/Carer has consented to receiving phone
-                    calls.
-                  example: false
-              required:
-                - general_email
-                - general_sms
-                - phone
-              additionalProperties: false
-            status:
-              type: string
-              description: >-
-                Current status of the Parent/Carer, if the Parent/Carer is a
-                Contact this will reflect their Contact status, for non-Contacts
-                Parent/Carers this will always be active.
-              example: active
-              enum:
-                - active
-                - archived
-                - pending
-              default: active
-            created_at:
-              type:
-                - string
-                - 'null'
-              description: Date and time the Parent/Carer's record was last created.
-              format: date-time
-              example: '2023-09-19T14:52:40Z'
-            created_by:
-              type:
-                - string
-                - 'null'
-              description: The user who last created the Parent/Carer's record.
-              example: anthony
-            created_source:
-              type:
-                - string
-                - 'null'
-              description: >-
-                The source of the Parent/Carer - for example, an import CSV
-                filename.
-              example: neil
-            modified_at:
-              type:
-                - string
-                - 'null'
-              description: Date and time the Parent/Carer's record was last modified.
-              format: date-time
-              example: '2023-09-19T14:52:40Z'
-            modified_by:
-              type:
-                - string
-                - 'null'
-              description: The user who last modified the Parent/Carer's record.
-              example: anthony
-          required:
-            - first_name
-            - last_name
-            - is_contact
-            - contact_id
-            - mobile
-            - email
-            - telephone
-            - communication
-            - status
-            - created_at
-            - created_by
-            - created_source
-            - modified_at
-            - modified_by
-          additionalProperties: false
+          $ref: '#/components/schemas/ParentCarer'
         created_at:
           type:
             - string
@@ -6324,6 +6591,173 @@ components:
         - parent_carer
         - created_at
         - created_by
+      additionalProperties: false
+    ParentCarerRelationshipAddToContact:
+      title: Link a Contact to a Child
+      allOf:
+        - type: object
+          description: >-
+            Create Parent/Carer relationship between a Contact and a Child from
+            the Children's module.
+          properties:
+            contact_id:
+              type: integer
+              minimum: 1
+              description: >-
+                The Contact ID, if the Parent/Carer being linked to the Child is
+                a Contact. If the Contact does not have an existing parent/carer
+                relationship with another Child, they will be added as a
+                Parent/Carer.
+              example: 12
+          required:
+            - contact_id
+        - type: object
+          description: >-
+            Create Parent/Carer relationship with a Child from the Children's
+            module.
+          properties:
+            child_id:
+              type: integer
+              minimum: 1
+              description: The Child's ID the relationship is being linked to.
+              example: 148
+            is_primary:
+              type: boolean
+              description: >-
+                Whether the relationship is a primary Parent/Carer relationship
+                or not.
+              default: true
+              example: true
+            relationship_type:
+              type: string
+              description: The relationship between the Parent/Carer and the Child.
+              example: guardian
+              enum:
+                - aunt/uncle
+                - foster parent
+                - grandparent
+                - guardian
+                - other
+                - parent
+                - step-parent
+          required:
+            - child_id
+            - relationship_type
+      unevaluatedProperties: false
+    ParentCarerRelationshipAddToNew:
+      title: Link a new non-Contact Parent/Carer to a Child
+      allOf:
+        - type: object
+          description: >-
+            Create Parent/Carer relationship between a new non-Contact
+            Parent/Carer and a Child from the Children's module.
+          properties:
+            first_name:
+              type: string
+              description: Parent/Carer's first name.
+              example: Jenny
+              maxLength: 50
+              minLength: 1
+            last_name:
+              type: string
+              description: Parent/Carer's last name.
+              example: Meadows
+              maxLength: 50
+              minLength: 1
+            mobile:
+              type: string
+              description: Parent/Carer's mobile number.
+              example: 07700 900 258
+              maxLength: 20
+            email:
+              type: string
+              format: email
+              description: Parent/Carer's email address.
+              example: jenny@parentcarers.com
+              maxLength: 100
+            telephone:
+              type: string
+              description: Parent/Carer's telephone number.
+              example: 0115 496 0052
+              maxLength: 20
+            communication:
+              type: object
+              description: The Parent/Carer's communication preferences.
+              minProperties: 1
+              properties:
+                general_email:
+                  type: boolean
+                  description: >-
+                    Whether this Parent/Carer has consented to receiving general
+                    emails.
+                  default: false
+                  example: false
+                general_sms:
+                  type: boolean
+                  description: >-
+                    Whether this Parent/Carer has consented to receiving general
+                    SMS messages.
+                  default: false
+                  example: true
+              additionalProperties: false
+          required:
+            - first_name
+            - last_name
+        - $ref: '#/components/schemas/ParentCarerRelationshipAddToContact/allOf/1'
+      unevaluatedProperties: false
+    ParentCarerRelationshipAddToNonContact:
+      title: Link an existing non-Contact Parent/Carer to a Child
+      allOf:
+        - type: object
+          description: >-
+            Create Parent/Carer relationship between an existing non-Contact
+            Parent/Carer and a Child from the Children's module.
+          properties:
+            parent_carer_id:
+              type: integer
+              format: int32
+              minimum: 1
+              description: >-
+                The Parent/Carer ID, if the Parent/Carer being linked to the
+                Child is not a Contact.
+              example: 12
+          required:
+            - parent_carer_id
+        - $ref: '#/components/schemas/ParentCarerRelationshipAddToContact/allOf/1'
+      unevaluatedProperties: false
+    ParentCarerRelationshipEdit:
+      type: object
+      description: >-
+        Update Parent/Carer relationship with a Child from the Children's
+        module.
+      minProperties: 1
+      properties:
+        is_primary:
+          type: boolean
+          description: >-
+            Whether the relationship is a primary Parent/Carer relationship or
+            not.
+          example: true
+        relationship_type:
+          type: string
+          description: The relationship between the Parent/Carer and the Child.
+          example: guardian
+          enum:
+            - aunt/uncle
+            - foster parent
+            - grandparent
+            - guardian
+            - other
+            - parent
+            - step-parent
+        order:
+          type: integer
+          minimum: 1
+          description: >-
+            The positional order that the relationship appears in a list.
+            Updating the order of one relationship will automatically update any
+            other relationship order values impacted by the change.
+          example: 3
       additionalProperties: false
     Tag:
       type: object

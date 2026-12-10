@@ -5,6 +5,15 @@ All notable changes to this project should be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.122.0] - 2026-12-10
+
+### Added
+
+- Added `id` to the ParentCarer schema.
+- Added a `children/parent_carers/{id}` PUT endpoint for updating a non-Contact Parent/Carer in the Children module.
+- Added a `children/parent_carer_relationships` POST endpoint for adding a Parent/Carer Relationship in the Children module.
+- Added `children/parent_carer_relationships/{id}` PUT and DELETE endpoints for updating and deleting a Parent/Carer Relationship in the Children module.
+
 ## [2.121.1] - 2026-12-04
 
 ### Added
