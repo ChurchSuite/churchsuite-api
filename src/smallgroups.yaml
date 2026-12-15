@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.122.0
+  version: 2.123.0
   title: Small Groups Module
   description: >-
     This module enables you to manage all data relating to small groups. Access
@@ -503,8 +503,8 @@ paths:
         description: >-
           Use to get the small group with this ID. The group record includes its
           meeting details and settings. For members, use
-          `list_smallgroup_members` with `group_ids[]`. For label links, use
-          `list_smallgroup_label_resources` with `group_ids[]`.
+          `list_smallgroup_members` with `group_ids[]`. Selected label options
+          are included in `labels`.
       operationId: get_smallgroup
       security:
         - oauth_token:
@@ -637,9 +637,9 @@ paths:
       x-mcp:
         description: >-
           Use `site_ids[]`, `cluster_ids[]`, `frequency`, `days[]`, `q`, or
-          `view` to select small groups. For members, use
-          `list_smallgroup_members` with `group_ids[]`. For label links, use
-          `list_smallgroup_label_resources` with `group_ids[]`.
+          `view` to select small groups. Use `label_option_uuids[]` to filter by
+          selected label options. For members, use `list_smallgroup_members`
+          with `group_ids[]`. Selected label options are included in `labels`.
       operationId: list_smallgroups
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -708,6 +708,16 @@ paths:
               - active_future
               - future
             default: active
+        - in: query
+          name: label_option_uuids[]
+          description: >-
+            Filter records by their Labels. This filter uses the logical OR
+            operator.
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
         - in: query
           name: order_by
           description: Order records by the specified field and sort direction.
@@ -782,8 +792,9 @@ paths:
       x-mcp:
         description: >-
           Use to get the Small Groups label with this ID. Labels further
-          categorise groups. For links between labels and groups, use
-          `list_smallgroup_label_resources` with `label_ids[]`.
+          categorise groups. To find small groups by selected label options,
+          pass the option IDs from `options[].id` to `list_smallgroups` using
+          `label_option_uuids[]`.
       operationId: get_smallgroup_label
       security:
         - oauth_token:
@@ -849,8 +860,9 @@ paths:
       x-mcp:
         description: >-
           Use to update the Small Groups label with this ID using the request
-          fields. Labels further categorise groups. For links between labels and
-          groups, use `list_smallgroup_label_resources` with `label_ids[]`.
+          fields. Labels further categorise groups. To find small groups by
+          selected label options, pass the option IDs from `options[].id` to
+          `list_smallgroups` using `label_option_uuids[]`.
       operationId: edit_smallgroup_label
       requestBody:
         required: true
@@ -895,8 +907,9 @@ paths:
       x-mcp:
         description: >-
           Use `q` to select Small Groups labels by name. Labels further
-          categorise groups. For links between labels and groups, use
-          `list_smallgroup_label_resources` with `label_ids[]`.
+          categorise groups. To find small groups by selected label options,
+          pass the option IDs from `options[].id` to `list_smallgroups` using
+          `label_option_uuids[]`.
       operationId: list_smallgroup_labels
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -991,14 +1004,18 @@ paths:
         - Small Group Labels
   /smallgroups/label_resources:
     get:
+      deprecated: true
       summary: List label resources
-      description: Returns a list of label resources
+      description: >-
+        This is no longer recommended - please use the `labels` property on the
+        Group schema to get label responses for a group. Returns a list of label
+        resources
       x-mcp:
         description: >-
-          Use `label_ids[]` or `group_ids[]` to select label resources. Each
-          resource links a label to a group and records its selected options.
-          For group records, use `get_smallgroup` or `list_smallgroups`. For
-          label definitions, use `list_smallgroup_labels`.
+          Use `get_smallgroup` or `list_smallgroups` to read the `labels` on a
+          small group. Use `label_option_uuids[]` on `list_smallgroups` to
+          filter by selected label options. For label definitions, use
+          `list_smallgroup_labels`.
       operationId: list_smallgroup_label_resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -2512,6 +2529,32 @@ components:
               - value
               - field_type
             additionalProperties: false
+        labels:
+          type: array
+          description: Label responses for this resource.
+          items:
+            type: object
+            description: A single Label response.
+            properties:
+              label_id:
+                type: integer
+                description: The ID of the Label
+                minimum: 1
+                example: 1
+              value:
+                type: array
+                description: List of UUIDs identifying the options selected for this Label.
+                items:
+                  type: string
+                  format: uuid
+                  description: The UUID of the selected option
+                  example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                  minLength: 36
+                  maxLength: 36
+            required:
+              - label_id
+              - value
+            additionalProperties: false
         image:
           type:
             - object
@@ -2606,6 +2649,7 @@ components:
         - visibility
         - signup_options
         - custom_fields
+        - labels
         - image
         - all_sites
         - site_ids

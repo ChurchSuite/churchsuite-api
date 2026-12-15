@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.122.0
+  version: 2.123.0
   title: Network Module
   description: >-
     The Network module is designed for networks/denominations to manage the
@@ -689,8 +689,9 @@ paths:
       x-mcp:
         description: >-
           Use to retrieve the label with the specified ID. Network labels
-          categorise organisations. For organisation label links and selected
-          options, use `list_network_label_resources` with `label_ids[]`.
+          categorise organisations. To find organisations by selected label
+          options, pass the option IDs from `options[].id` to
+          `list_organisations` using `label_option_uuids[]`.
       operationId: get_network_label
       security:
         - oauth_token:
@@ -757,9 +758,9 @@ paths:
       x-mcp:
         description: >-
           Use to update the label with the specified ID. Network labels
-          categorise organisations. This operation changes the label details.
-          For organisation label links and selected options, use
-          `list_network_label_resources` with `label_ids[]`.
+          categorise organisations. This operation changes the label details. To
+          find organisations by selected label options, pass the option IDs from
+          `options[].id` to `list_organisations` using `label_option_uuids[]`.
       operationId: edit_network_label
       requestBody:
         required: true
@@ -803,9 +804,9 @@ paths:
       description: Returns a list of labels, sorted by their order property.
       x-mcp:
         description: >-
-          Use `q` to select labels by name. Listed in configured order. For
-          organisation label links and selected options, use
-          `list_network_label_resources` with `label_ids[]`.
+          Use `q` to select labels by name. Listed in configured order. To find
+          organisations by selected label options, pass the option IDs from
+          `options[].id` to `list_organisations` using `label_option_uuids[]`.
       operationId: list_network_labels
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -899,14 +900,18 @@ paths:
         - Network Labels
   /network/label_resources:
     get:
+      deprecated: true
       summary: List label resources
-      description: Returns a list of label resources
+      description: >-
+        This is no longer recommended - please use the `labels` property on the
+        Organisation schema to get label responses for an organisations. Returns
+        a list of label resources
       x-mcp:
         description: >-
-          Use `label_ids[]` or `organisation_ids[]` to select organisation label
-          links. Each link records the selected options for a label assigned to
-          an organisation. For organisation records, use `list_organisations`.
-          For label definitions, use `list_network_labels`.
+          Use `get_organisation` or `list_organisations` to read the `labels` on
+          an organisation. Use `label_option_uuids[]` on `list_organisations` to
+          filter by selected label options. For label definitions, use
+          `list_network_labels`.
       operationId: list_network_label_resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -1078,8 +1083,8 @@ paths:
         description: >-
           Use to retrieve the Network organisation with the specified ID. An
           organisation is an external partner, such as a church or charity. For
-          members, use `list_organisation_members`. For label links, use
-          `list_network_label_resources`. For recorded key dates, use
+          members, use `list_organisation_members`. Selected label options are
+          included in `labels`. For recorded key dates, use
           `list_organisation_key_date_resources`. For notes, use
           `list_organisation_notes`.
       operationId: get_organisation
@@ -1213,9 +1218,10 @@ paths:
       x-mcp:
         description: >-
           Use `site_ids[]`, `q` or `status` to select organisations by site,
-          name, reference, meeting city or status. For members, use
-          `list_organisation_members`. For label links, use
-          `list_network_label_resources`. For recorded key dates, use
+          name, reference, meeting city or status. Use `label_option_uuids[]` to
+          filter by selected label options. For members, use
+          `list_organisation_members`. Selected label options are included in
+          `labels`. For recorded key dates, use
           `list_organisation_key_date_resources`. For notes, use
           `list_organisation_notes`.
       operationId: list_organisations
@@ -1243,6 +1249,16 @@ paths:
               - active
               - archived
             example: active
+        - in: query
+          name: label_option_uuids[]
+          description: >-
+            Filter records by their Labels. This filter uses the logical OR
+            operator.
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
         - in: query
           name: order_by
           description: Order records by the specified field and sort direction.
@@ -2715,6 +2731,32 @@ components:
               - value
               - field_type
             additionalProperties: false
+        labels:
+          type: array
+          description: Label responses for this resource.
+          items:
+            type: object
+            description: A single Label response.
+            properties:
+              label_id:
+                type: integer
+                description: The ID of the Label
+                minimum: 1
+                example: 1
+              value:
+                type: array
+                description: List of UUIDs identifying the options selected for this Label.
+                items:
+                  type: string
+                  format: uuid
+                  description: The UUID of the selected option
+                  example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                  minLength: 36
+                  maxLength: 36
+            required:
+              - label_id
+              - value
+            additionalProperties: false
         links:
           type: array
           description: External links for the Organisation.
@@ -2781,6 +2823,7 @@ components:
         - office_address
         - telephone
         - custom_fields
+        - labels
         - links
         - embed
         - all_sites

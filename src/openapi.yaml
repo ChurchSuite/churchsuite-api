@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.122.0
+  version: 2.123.0
   title: ChurchSuite API - v2
   description: >-
     Access data from your ChurchSuite account over RESTful endpoints, returning
@@ -6119,6 +6119,11 @@ paths:
                             - sender_name
                             - subject
                             - body
+                    labels:
+                      description: >-
+                        Omit to leave existing labels unchanged; otherwise, the
+                        supplied array replaces all labels.
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/labels'
                     location:
                       $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
@@ -6254,6 +6259,11 @@ paths:
                             - sender_name
                             - subject
                             - body
+                    labels:
+                      description: >-
+                        Omit to leave existing labels unchanged; otherwise, the
+                        supplied array replaces all labels.
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/labels'
                     location:
                       $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
@@ -6384,6 +6394,16 @@ paths:
               - cancelled
               - confirmed
               - pending
+        - name: label_option_uuids[]
+          in: query
+          description: >-
+            Filter records by their Labels. This filter uses the logical OR
+            operator.
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
         - name: order_by
           in: query
           description: Order records by the specified field and sort direction.
@@ -6577,6 +6597,34 @@ paths:
                             - sender_name
                             - subject
                             - body
+                    labels:
+                      description: Label responses for this resource.
+                      type: array
+                      items:
+                        type: object
+                        description: A single Label response.
+                        properties:
+                          label_id:
+                            description: The ID of the Label
+                            type: integer
+                            example: 1
+                            minimum: 1
+                          value:
+                            description: >-
+                              A list of UUIDs identifying the options selected
+                              for this Label.
+                            type: array
+                            items:
+                              type: string
+                              format: uuid
+                              description: The UUID of the selected option
+                              example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                              minLength: 36
+                              maxLength: 36
+                        required:
+                          - label_id
+                          - value
+                        additionalProperties: false
                     location:
                       description: >-
                         A physical or online location for the Event. Sending
@@ -6758,6 +6806,8 @@ paths:
                             - sender_name
                             - subject
                             - body
+                    labels:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/labels'
                     location:
                       $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
@@ -7261,7 +7311,10 @@ paths:
     get:
       operationId: list_calendar_label_resources
       summary: List label resources
-      description: Returns a list of label resources
+      description: >-
+        This is no longer recommended - please use the `labels` property on the
+        Event schema to get label responses for an event. Returns a list of
+        label resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
         - $ref: '#/components/parameters/PaginationPerPage'
@@ -7313,6 +7366,7 @@ paths:
           $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      deprecated: true
       security:
         - oauth_token:
             - full_access
@@ -13364,7 +13418,10 @@ paths:
     get:
       operationId: list_network_label_resources
       summary: List label resources
-      description: Returns a list of label resources
+      description: >-
+        This is no longer recommended - please use the `labels` property on the
+        Organisation schema to get label responses for an organisations. Returns
+        a list of label resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
         - $ref: '#/components/parameters/PaginationPerPage'
@@ -13416,6 +13473,7 @@ paths:
           $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      deprecated: true
       security:
         - oauth_token:
             - full_access
@@ -13669,6 +13727,16 @@ paths:
             enum:
               - active
               - archived
+        - name: label_option_uuids[]
+          in: query
+          description: >-
+            Filter records by their Labels. This filter uses the logical OR
+            operator.
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
         - name: order_by
           in: query
           description: Order records by the specified field and sort direction.
@@ -16482,6 +16550,16 @@ paths:
               - active
               - active_future
               - future
+        - name: label_option_uuids[]
+          in: query
+          description: >-
+            Filter records by their Labels. This filter uses the logical OR
+            operator.
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
         - name: order_by
           in: query
           description: Order records by the specified field and sort direction.
@@ -16742,7 +16820,10 @@ paths:
     get:
       operationId: list_smallgroup_label_resources
       summary: List label resources
-      description: Returns a list of label resources
+      description: >-
+        This is no longer recommended - please use the `labels` property on the
+        Group schema to get label responses for a group. Returns a list of label
+        resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
         - $ref: '#/components/parameters/PaginationPerPage'
@@ -16794,6 +16875,7 @@ paths:
           $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      deprecated: true
       security:
         - oauth_token:
             - full_access
@@ -23601,6 +23683,32 @@ components:
             - embed_signup
             - allow_cancel
             - confirmation_email
+        labels:
+          description: Label responses for this resource.
+          type: array
+          items:
+            type: object
+            description: A single Label response.
+            properties:
+              label_id:
+                description: The ID of the Label
+                type: integer
+                example: 1
+                minimum: 1
+              value:
+                description: List of UUIDs identifying the options selected for this Label.
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                  description: The UUID of the selected option
+                  example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                  minLength: 36
+                  maxLength: 36
+            required:
+              - label_id
+              - value
+            additionalProperties: false
         image:
           description: A collection of different sized variations of an Image.
           type:
@@ -23751,6 +23859,7 @@ components:
         - category_id
         - visibility
         - signup_options
+        - labels
         - image
         - location
         - all_sites
@@ -30080,6 +30189,32 @@ components:
               - value
               - field_type
             additionalProperties: false
+        labels:
+          description: Label responses for this resource.
+          type: array
+          items:
+            type: object
+            description: A single Label response.
+            properties:
+              label_id:
+                description: The ID of the Label
+                type: integer
+                example: 1
+                minimum: 1
+              value:
+                description: List of UUIDs identifying the options selected for this Label.
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                  description: The UUID of the selected option
+                  example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                  minLength: 36
+                  maxLength: 36
+            required:
+              - label_id
+              - value
+            additionalProperties: false
         links:
           description: External links for the Organisation.
           type: array
@@ -30147,6 +30282,7 @@ components:
         - office_address
         - telephone
         - custom_fields
+        - labels
         - links
         - embed
         - all_sites
@@ -33244,6 +33380,32 @@ components:
               - value
               - field_type
             additionalProperties: false
+        labels:
+          description: Label responses for this resource.
+          type: array
+          items:
+            type: object
+            description: A single Label response.
+            properties:
+              label_id:
+                description: The ID of the Label
+                type: integer
+                example: 1
+                minimum: 1
+              value:
+                description: List of UUIDs identifying the options selected for this Label.
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                  description: The UUID of the selected option
+                  example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                  minLength: 36
+                  maxLength: 36
+            required:
+              - label_id
+              - value
+            additionalProperties: false
         image:
           description: A collection of different sized variations of an Image.
           type:
@@ -33339,6 +33501,7 @@ components:
         - visibility
         - signup_options
         - custom_fields
+        - labels
         - image
         - all_sites
         - site_ids

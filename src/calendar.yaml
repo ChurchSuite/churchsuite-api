@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.122.0
+  version: 2.123.0
   title: Calendar Module
   description: Manage events, sign-ups and staff leave across your account.
   termsOfService: https://churchsuite.com/terms-of-service/
@@ -548,6 +548,11 @@ paths:
                             - body
                           additionalProperties: false
                       additionalProperties: false
+                    labels:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/labels'
+                      description: >-
+                        Omit to leave existing labels unchanged; otherwise, the
+                        supplied array replaces all labels.
                     location:
                       $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
@@ -619,6 +624,11 @@ paths:
                       type: *ref_0
                       properties: *ref_1
                       additionalProperties: false
+                    labels:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/labels'
+                      description: >-
+                        Omit to leave existing labels unchanged; otherwise, the
+                        supplied array replaces all labels.
                     location:
                       $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
@@ -682,10 +692,11 @@ paths:
       x-mcp:
         description: >-
           Use `site_ids[]`, `category_ids[]`, `q`, `sequence_id`,
-          `starts_after`, `starts_before`, or `status` to select events. Each
-          result describes a calendar event. For event sign-ups, use
-          `list_event_signups` with `event_id`. For tickets, use
-          `list_event_tickets` with `event_id`.
+          `starts_after`, `starts_before`, or `status` to select events. Use
+          `label_option_uuids[]` to filter by selected label options. Selected
+          label options are included in `labels`. Each result describes a
+          calendar event. For event sign-ups, use `list_event_signups` with
+          `event_id`. For tickets, use `list_event_tickets` with `event_id`.
       operationId: list_events
       parameters:
         - in: query
@@ -756,6 +767,16 @@ paths:
               - confirmed
               - pending
             default: confirmed
+        - in: query
+          name: label_option_uuids[]
+          description: >-
+            Filter records by their Labels. This filter uses the logical OR
+            operator.
+          schema:
+            type: array
+            items:
+              type: string
+              format: uuid
         - in: query
           name: order_by
           description: Order records by the specified field and sort direction.
@@ -890,6 +911,34 @@ paths:
                       type: *ref_0
                       properties: *ref_1
                       additionalProperties: false
+                    labels:
+                      type: array
+                      description: Label responses for this resource.
+                      items:
+                        type: object
+                        description: A single Label response.
+                        properties:
+                          label_id:
+                            type: integer
+                            description: The ID of the Label
+                            minimum: 1
+                            example: 1
+                          value:
+                            type: array
+                            description: >-
+                              A list of UUIDs identifying the options selected
+                              for this Label.
+                            items:
+                              type: string
+                              format: uuid
+                              description: The UUID of the selected option
+                              example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                              minLength: 36
+                              maxLength: 36
+                        required:
+                          - label_id
+                          - value
+                        additionalProperties: false
                     location:
                       description: >-
                         A physical or online location for the Event. Sending
@@ -1007,6 +1056,8 @@ paths:
                       type: *ref_0
                       properties: *ref_1
                       additionalProperties: false
+                    labels:
+                      $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/labels'
                     location:
                       $ref: '#/paths/~1calendar~1events/post/requestBody/content/application~1json/schema/oneOf/0/properties/location'
                     all_sites:
@@ -1344,8 +1395,8 @@ paths:
       x-mcp:
         description: >-
           Use to get the calendar label with this ID. Labels further categorise
-          events. For links between labels and events, use
-          `list_calendar_label_resources` with `label_ids[]`.
+          events. To find events by selected label options, pass the option IDs
+          from `options[].id` to `list_events` using `label_option_uuids[]`.
       operationId: get_calendar_label
       security:
         - oauth_token:
@@ -1411,8 +1462,9 @@ paths:
       x-mcp:
         description: >-
           Use to update the calendar label with this ID using the request
-          fields. Labels further categorise events. For links between labels and
-          events, use `list_calendar_label_resources` with `label_ids[]`.
+          fields. Labels further categorise events. To find events by selected
+          label options, pass the option IDs from `options[].id` to
+          `list_events` using `label_option_uuids[]`.
       operationId: edit_calendar_label
       requestBody:
         required: true
@@ -1457,8 +1509,8 @@ paths:
       x-mcp:
         description: >-
           Use `q` to select calendar labels by name. Labels further categorise
-          events. For links between labels and events, use
-          `list_calendar_label_resources` with `label_ids[]`.
+          events. To find events by selected label options, pass the option IDs
+          from `options[].id` to `list_events` using `label_option_uuids[]`.
       operationId: list_calendar_labels
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -1552,14 +1604,17 @@ paths:
         - Event Labels
   /calendar/label_resources:
     get:
+      deprecated: true
       summary: List label resources
-      description: Returns a list of label resources
+      description: >-
+        This is no longer recommended - please use the `labels` property on the
+        Event schema to get label responses for an event. Returns a list of
+        label resources
       x-mcp:
         description: >-
-          Use `label_ids[]` or `event_ids[]` to select label resources. Each
-          resource links a label to an event and records its selected options.
-          For event records, use `get_event` or `list_events`. For label
-          definitions, use `list_calendar_labels`.
+          Use `get_event` or `list_events` to read the `labels` on an event. Use
+          `label_option_uuids[]` on `list_events` to filter by selected label
+          options. For label definitions, use `list_calendar_labels`.
       operationId: list_calendar_label_resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -2368,6 +2423,32 @@ components:
             - allow_cancel
             - confirmation_email
           additionalProperties: false
+        labels:
+          type: array
+          description: Label responses for this resource.
+          items:
+            type: object
+            description: A single Label response.
+            properties:
+              label_id:
+                type: integer
+                description: The ID of the Label
+                minimum: 1
+                example: 1
+              value:
+                type: array
+                description: List of UUIDs identifying the options selected for this Label.
+                items:
+                  type: string
+                  format: uuid
+                  description: The UUID of the selected option
+                  example: e85e2162-9a51-4178-9640-53a3da2aaaa1
+                  minLength: 36
+                  maxLength: 36
+            required:
+              - label_id
+              - value
+            additionalProperties: false
         image:
           type:
             - object
@@ -2517,6 +2598,7 @@ components:
         - category_id
         - visibility
         - signup_options
+        - labels
         - image
         - location
         - all_sites

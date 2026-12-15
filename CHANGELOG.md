@@ -5,6 +5,14 @@ All notable changes to this project should be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.123.0] - 2026-12-15
+
+### Changed
+
+- Added `labels` to the Event, Organisation and Group schemas in the Calendar, Network and Small Groups modules. They are also included in the Event POST and PUT schemas.
+- Added `label_option_uuids[]` filters to Event, Organisation and Group list endpoints.
+- Deprecated `<module>/label_resources` endpoints in the Calendar, Network and Small Groups modules.
+
 ## [2.122.0] - 2026-12-10
 
 ### Added
