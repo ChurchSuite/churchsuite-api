@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.123.0
+  version: 2.124.0
   title: Bookings Module
   description: >-
     The Bookings module enables you to manage the booking of resources,
@@ -2152,9 +2152,10 @@ paths:
         linking a customer to a tag.
       x-mcp:
         description: >-
-          Use `customer_ids[]` or `tag_ids[]` to select customer to tag links.
-          For customer records, use `get_customer` or `list_customers`. For tag
-          definitions, use `list_booking_tags`.
+          Use `customer_ids[]`, `tag_ids[]`, or `statuses[]` to select customer
+          to tag links. `statuses[]` filters by customer status. For customer
+          records, use `get_customer` or `list_customers`. For tag definitions,
+          use `list_booking_tags`.
       operationId: list_customer_tag_resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -2181,6 +2182,22 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - in: query
+          name: statuses[]
+          description: >-
+            Filter by the linked customers' statuses. This filter uses the
+            logical OR operator. By default, include all statuses.
+          schema:
+            type: array
+            default:
+              - active
+              - archived
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
       security:
         - oauth_token:
             - full_access

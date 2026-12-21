@@ -5,6 +5,18 @@ All notable changes to this project should be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.124.0] - 2026-12-21
+
+### Added
+
+- Added `statuses[]` filters to the Address Book, Bookings, Children, and Giving `tag_resources` list endpoints.
+
+## [2.123.1] - 2026-12-15
+
+### Changed
+
+- `email` and `send_confirmation` descriptions on the SignupAddNonLinkedPerson schema have been updated to reflect the requirement of an email if `send_confirmation` is true.
+
 ## [2.123.0] - 2026-12-15
 
 ### Changed

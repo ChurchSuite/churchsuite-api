@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.123.0
+  version: 2.124.0
   title: Children Module
   description: >-
     This module is for managing all the children and young people associated
@@ -3006,9 +3006,10 @@ paths:
         linking a child to a tag.
       x-mcp:
         description: >-
-          Use `child_ids[]` or `tag_ids[]` to select child-to-tag links. Each
-          tag resource records one link. For child records, use `get_child` or
-          `list_children`. For tag definitions, use `list_children_tags`.
+          Use `child_ids[]`, `tag_ids[]`, or `statuses[]` to select child-to-tag
+          links. `statuses[]` filters by child status. Each tag resource records
+          one link. For child records, use `get_child` or `list_children`. For
+          tag definitions, use `list_children_tags`.
       operationId: list_child_tag_resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -3035,6 +3036,24 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - in: query
+          name: statuses[]
+          description: >-
+            Filter by the linked children's statuses. This filter uses the
+            logical OR operator. By default, include all statuses.
+          schema:
+            type: array
+            default:
+              - active
+              - archived
+              - pending
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
+                - pending
       security:
         - oauth_token:
             - full_access

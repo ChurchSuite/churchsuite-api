@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.123.0
+  version: 2.124.0
   title: Calendar Module
   description: Manage events, sign-ups and staff leave across your account.
   termsOfService: https://churchsuite.com/terms-of-service/
@@ -3793,9 +3793,8 @@ components:
           type: string
           format: email
           description: >-
-            The Sign-Up's email address. If this is not provided and the Sign-Up
-            is linked to a Contact or Child, the Contact or Child's email will
-            be used.
+            The Sign-Up's email address. If `send_confirmation` is true, this is
+            required.
           example: kt.thompson@kingshopechurch.com
           maxLength: 100
         mobile:
@@ -3822,7 +3821,9 @@ components:
           $ref: '#/components/schemas/SignupAddLinkedPerson/properties/question_responses'
         send_confirmation:
           type: boolean
-          description: Whether to send a confirmation email to the Sign-Up.
+          description: >-
+            Whether to send a confirmation email to the Sign-Up. If this is true
+            `email` is required.
           example: true
           default: false
         override_capacity:

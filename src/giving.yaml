@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.123.0
+  version: 2.124.0
   title: Giving Module
   description: >-
     This module is designed to help manage the donations you receive and the
@@ -2283,6 +2283,22 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - name: statuses[]
+          in: query
+          description: >-
+            Filter by the linked givers' statuses. This filter uses the logical
+            OR operator. By default, include all statuses.
+          schema:
+            type: array
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
+            default:
+              - active
+              - archived
       responses:
         '200':
           description: OK Success

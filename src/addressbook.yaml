@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.123.0
+  version: 2.124.0
   title: Address Book Module
   description: >-
     The Address Book module manages all adult contacts associated with your
@@ -2416,9 +2416,10 @@ paths:
         linking a contact to a tag.
       x-mcp:
         description: >-
-          Use `contact_ids[]` or `tag_ids[]` to select contact and tag links.
-          For contact records, use `get_contact` or `list_contacts`. For tag
-          definitions, use `list_addressbook_tags`.
+          Use `contact_ids[]`, `tag_ids[]`, or `statuses[]` to select contact
+          and tag links. `statuses[]` filters by contact status. For contact
+          records, use `get_contact` or `list_contacts`. For tag definitions,
+          use `list_addressbook_tags`.
       operationId: list_contact_tag_resources
       parameters:
         - $ref: '#/components/parameters/PaginationPage'
@@ -2445,6 +2446,24 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - in: query
+          name: statuses[]
+          description: >-
+            Filter by the linked contacts' statuses. This filter uses the
+            logical OR operator. By default, include all statuses.
+          schema:
+            type: array
+            default:
+              - active
+              - archived
+              - pending
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
+                - pending
       security:
         - oauth_token:
             - full_access

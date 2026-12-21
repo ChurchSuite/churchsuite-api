@@ -1,6 +1,6 @@
 openapi: 3.2.0
 info:
-  version: 2.123.0
+  version: 2.124.0
   title: ChurchSuite API - v2
   description: >-
     Access data from your ChurchSuite account over RESTful endpoints, returning
@@ -3006,6 +3006,24 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - name: statuses[]
+          in: query
+          description: >-
+            Filter by the linked contacts' statuses. This filter uses the
+            logical OR operator. By default, include all statuses.
+          schema:
+            type: array
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
+                - pending
+            default:
+              - active
+              - archived
+              - pending
       responses:
         '200':
           description: OK Success
@@ -5499,6 +5517,22 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - name: statuses[]
+          in: query
+          description: >-
+            Filter by the linked customers' statuses. This filter uses the
+            logical OR operator. By default, include all statuses.
+          schema:
+            type: array
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
+            default:
+              - active
+              - archived
       responses:
         '200':
           description: OK Success
@@ -10258,6 +10292,24 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - name: statuses[]
+          in: query
+          description: >-
+            Filter by the linked children's statuses. This filter uses the
+            logical OR operator. By default, include all statuses.
+          schema:
+            type: array
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
+                - pending
+            default:
+              - active
+              - archived
+              - pending
       responses:
         '200':
           description: OK Success
@@ -12604,6 +12656,22 @@ paths:
               type: integer
               format: int32
               minimum: 1
+        - name: statuses[]
+          in: query
+          description: >-
+            Filter by the linked givers' statuses. This filter uses the logical
+            OR operator. By default, include all statuses.
+          schema:
+            type: array
+            items:
+              type: string
+              example: active
+              enum:
+                - active
+                - archived
+            default:
+              - active
+              - archived
       responses:
         '200':
           description: OK Success
@@ -19769,7 +19837,7 @@ components:
           type: boolean
           example: true
         visible_to:
-          $ref: '#/components/schemas/KeyDate/properties/visible_to'
+          $ref: '#/components/schemas/KeyDate1/properties/visible_to'
         settings:
           description: Settings relating to My, Embed and Connect.
           type:
@@ -21158,7 +21226,7 @@ components:
           type: boolean
           example: true
         visible_to:
-          $ref: '#/components/schemas/CustomField/properties/visible_to'
+          $ref: '#/components/schemas/CustomField1/properties/visible_to'
         created_at:
           description: Date and time the Note was created.
           type:
@@ -21214,7 +21282,7 @@ components:
           example: true
           default: false
         visible_to:
-          $ref: '#/components/schemas/KeyDateAdd/properties/visible_to'
+          $ref: '#/components/schemas/KeyDateAdd1/properties/visible_to'
       additionalProperties: false
       required:
         - content
@@ -25011,9 +25079,8 @@ components:
           minLength: 1
         email:
           description: >-
-            The Sign-Up's email address. If this is not provided and the Sign-Up
-            is linked to a Contact or Child, the Contact or Child's email will
-            be used.
+            The Sign-Up's email address. If `send_confirmation` is true, this is
+            required.
           type: string
           format: email
           example: kt.thompson@kingshopechurch.com
@@ -25041,7 +25108,9 @@ components:
         question_responses:
           $ref: '#/components/schemas/SignupAddLinkedPerson/properties/question_responses'
         send_confirmation:
-          description: Whether to send a confirmation email to the Sign-Up.
+          description: >-
+            Whether to send a confirmation email to the Sign-Up. If this is true
+            `email` is required.
           type: boolean
           example: true
           default: false
